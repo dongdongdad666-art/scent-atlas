@@ -1,0 +1,62 @@
+[
+  {
+    "path": "dist/app.js",
+    "sha1": "4eb0c617854227cd03e4ea63c9c633a3f87cfe42"
+  },
+  {
+    "path": "dist/assets/bottle-cutout.webp",
+    "sha1": "7561592c08b8ebd93ab5c5a831c33a0fa46d9097"
+  },
+  {
+    "path": "dist/assets/bottle.webp",
+    "sha1": "a81e13749770f4319481495baddd1cc40adf7d5c"
+  },
+  {
+    "path": "dist/assets/cedar.webp",
+    "sha1": "729c573ec7f569f689de1e2fb5b06e911ba58e8d"
+  },
+  {
+    "path": "dist/assets/clearing.webp",
+    "sha1": "21b59988a94db56922e662ecb4c8f00b6c3d723e"
+  },
+  {
+    "path": "dist/assets/droplet.webp",
+    "sha1": "bd0d564016c9cea3b46dfd96340880469cf4126f"
+  },
+  {
+    "path": "dist/assets/forest.webp",
+    "sha1": "dbaeefbd56574814a39195053b123035af4c8bf9"
+  },
+  {
+    "path": "dist/assets/moss.webp",
+    "sha1": "01bf8aa3380d9fd07878902c599ab4c260e4bf0e"
+  },
+  {
+    "path": "dist/clearing.css",
+    "sha1": "36cc7bc6dff2b8c67c005b327aad3eeee156521a"
+  },
+  {
+    "path": "dist/index.html",
+    "sha1": "6f887e03fe19fb98c22c78b714ccde4bf74783bc"
+  },
+  {
+    "path": "dist/reveal.js",
+    "sha1": "6a611d95fa0c6ddc1dcdfb60bf8e8af460cb86e2"
+  },
+  {
+    "path": "dist/scene.js",
+    "sha1": "7b149ccf772274acb066815f13b9ee5a597138ea"
+  },
+  {
+    "path": "dist/style.css",
+    "sha1": "c68bae82a9c15cb844709e0ff8ea39536a21bf00"
+  },
+  {
+    "path": "dist/vendor/ScrollTrigger.min.js",
+    "sha1": "05ca5ad88cef2a729db515fa20dbe3ab939551de"
+  },
+  {
+    "path": "dist/vendor/gsap.min.js",
+    "sha1": "9396f256329cf554fef888293069705957f1b3e2"
+  }
+]

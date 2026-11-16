@@ -1,0 +1,6 @@
+{
+  "buildCommand": "npm run build:edgeone",
+  "installCommand": "npm ci --no-audit --no-fund",
+  "outputDirectory": "dist",
+  "nodeVersion": "22.11.0"
+}
