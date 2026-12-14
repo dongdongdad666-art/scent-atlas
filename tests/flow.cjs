@@ -356,6 +356,34 @@ async function exercise(browser, width, height, fallback = false) {
         } finally { await cdp.detach(); }
       }
     });
+    await group('droplet', async () => {
+      const drop = $('.overture .drop');
+      const scrollIntro = fraction => page.evaluate(f => {
+        const intro = document.querySelector('.overture');
+        window.scrollTo({top:intro.offsetTop - innerHeight + intro.offsetHeight*f, behavior:'instant'});
+      }, fraction);
+      await drop.evaluate(img=>img.decode());
+      await scrollIntro(.28);
+      await wait(150);
+      assert.equal(await drop.evaluate(img=>getComputedStyle(img).opacity), '0');
+      await scrollIntro(.9);
+      await page.waitForFunction(()=>document.querySelector('.drop').getAnimations().length>0);
+      const progress = await drop.evaluate(async img=>{
+        const motion = img.getAnimations()[0];
+        const start = img.getBoundingClientRect().top;
+        await motion.finished;
+        return (img.getBoundingClientRect().top-start)/img.offsetHeight;
+      });
+      check(progress>.3,'Expected visible downward travel');
+      await audit('droplet');
+      await shot('droplet');
+      await scrollIntro(.78);
+      await scrollIntro(.95);
+      await wait(160);
+      assert.equal(await drop.evaluate(img=>img.getAnimations().length),0);
+      await toTop();
+      assert.equal(await drop.evaluate(img=>getComputedStyle(img).opacity),'0');
+    });
     await group('journey', async () => {
       if (await $('.scroll-cta').isVisible()) await click('.scroll-cta');
       else await page.evaluate(() => document.querySelector('.journey').scrollIntoView({behavior:'instant'}));

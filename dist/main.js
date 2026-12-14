@@ -121,7 +121,7 @@ function home(){
     <h2>${t('气味没有形状。<br>记忆，却有地形。','Scent has no shape.<br>Memory has a landscape.')}</h2>
     <p>${t('有些地方，闭上眼睛才能抵达。','Some places can only be reached with closed eyes.')}</p>
     <div class="hairline"></div></div>
-    <img class="drop" loading="lazy" src="${media('droplet')}" alt="">
+    <img class="drop" decoding="async" fetchpriority="low" src="${media('droplet')}" alt="">
   </section>
   <section class="journey" id="story" aria-label="${t('气味章节','The fragrance journey')}">
     <div class="travel">
@@ -213,8 +213,40 @@ function home(){
     }
     if(b.hasAttribute('data-detail'))showNote(scent,+b.dataset.detail);
   });
-  const introSection=$('.overture'), plates=$('.cover-plates');
-  function scrollEffect(){
+  const introSection=$('.overture'), drop=$('.drop',introSection), plates=$('.cover-plates');
+  let lastY, waitingForDrop=false;
+  function releaseDrop(){
+    if(!drop.naturalWidth)return;
+    waitingForDrop=false;
+    drop.classList.add('revealed');
+    if(!reduce.matches)drop.classList.add('falling');
+  }
+  on(drop,'load',()=>{if(waitingForDrop)releaseDrop()});
+  on(drop,'animationend',()=>drop.classList.remove('falling'));
+  function updateDrop(scrolled){
+    const r=introSection.getBoundingClientRect(), y=scrollY;
+    // Wait for enough of the composition to be visible, even in a short landscape viewport.
+    const inFrame=innerHeight-r.top>=Math.min(r.height*.67,innerHeight*.74);
+    if(y<=0||r.top>=innerHeight-1){
+      waitingForDrop=false;
+      drop.classList.remove('revealed','falling');
+    }else if(inFrame&&!drop.classList.contains('revealed')){
+      if(lastY===undefined||r.bottom<=0){
+        // A restored page position or a direct chapter link isn't a new downward pass.
+        waitingForDrop=false;
+        drop.classList.add('revealed');
+      }else if(scrolled&&y>lastY){
+        waitingForDrop=true;
+        releaseDrop();
+      }
+    }else if(!inFrame){
+      waitingForDrop=false;
+    }
+    // A mobile toolbar resize can arrive before the pending scroll frame.
+    if(scrolled||lastY===undefined||y<=0)lastY=y;
+  }
+  function scrollEffect(scrolled=false){
+    updateDrop(scrolled);
     const rect=story.getBoundingClientRect(), progress=Math.max(0,Math.min(1,-rect.top/Math.max(1,story.offsetHeight-travel.offsetHeight)));
     const now=progress<.32?0:progress<.67?1:2;
     if(ch!==now){
@@ -227,12 +259,12 @@ function home(){
     if(!reduce.matches){
       if(scrollY>5)lens.classList.remove('active');
       if(scrollY<cover.offsetHeight*1.1)plates.style.transform=`translateY(${scrollY*.21}px) scale(${1+scrollY*.00012})`;
-      const it=introSection.getBoundingClientRect();
-      if(it.bottom>-100&&it.top<innerHeight+100)introSection.style.setProperty('--drift',((innerHeight-it.top)*.12-65)+'px');
       travel.style.setProperty('--scale',1+progress*.085);
     }
   }
-  sync();scrollEffect();
+  sync();
+  // render() restores the scroll position just after mounting the home page.
+  queueMicrotask(()=>{if(cover.isConnected)scrollEffect()});
   const io=new IntersectionObserver(([entry])=>{
     if(entry.isIntersecting&&!entered){
       entered=true;discovery.insertAdjacentHTML('afterbegin',stage(scent,true));
@@ -241,8 +273,8 @@ function home(){
     }
   },{rootMargin:'320px'});
   io.observe(discovery);
-  on(window,'scroll',()=>{cancelAnimationFrame(rest);rest=requestAnimationFrame(scrollEffect)},{passive:true});
-  on(window,'resize',scrollEffect);
+  on(window,'scroll',()=>{cancelAnimationFrame(rest);rest=requestAnimationFrame(()=>scrollEffect(true))},{passive:true});
+  on(window,'resize',()=>scrollEffect());
   cleanups.push(()=>{cancelAnimationFrame(rest);io.disconnect()});
 }
 
