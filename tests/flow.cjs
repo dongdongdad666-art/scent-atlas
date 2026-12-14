@@ -244,7 +244,9 @@ async function exercise(browser, width, height, fallback = false) {
     await active('.dossier [data-zoom]', false);
     if (!fallback) {
       const reset = await specimen('flacon-reset', 1000);
+      assert.equal((await $('.dossier [data-spray]').textContent()).trim(),'试喷前调');
       await click('.dossier [data-spray]');
+      assert.equal((await $('.dossier [data-spray]').textContent()).trim(),'再喷中调');
       await visible('.dossier .object-stage.spritz');
       compare('spray', reset, await specimen('flacon-spray', 830), true);
     }
@@ -278,10 +280,16 @@ async function exercise(browser, width, height, fallback = false) {
     for (const [i,row] of rows.entries()) {
       check(row.includes(cases[0].notes[i]) && row.includes(cases[2].notes[i]),'Wrong comparison row: ' + row);
     }
+    const names = await $('#sheet .compare thead th[scope=col] span').allTextContents();
+    assert.deepEqual(names,['余温','雨后']);
     await audit('sample-list');
     await shot('sample-list',350);
     await click(remove('try','rain'));
     assert.equal(await $('#sheet .compare').count(),0);
+    await click('#sheet [data-undo="try"]');
+    await visible(remove('try','rain'));
+    assert.deepEqual(await $('#sheet .compare tbody tr').allTextContents(),rows);
+    await click(remove('try','rain'));
     await click(remove('try','sand'));
     await visible('#sheet .empty');
     await click('#sheet .tabs [data-open="heart"]');
@@ -375,9 +383,10 @@ async function exercise(browser, width, height, fallback = false) {
       check(first.alpha>.9,'Missing droplet after entry');
       await audit('droplet');
       await shot('droplet');
-      const middle = await sample(1.04), lower = await sample(1.32);
+      // The shorter, blended passage now reaches its lower mask earlier.
+      const middle = await sample(.98), lower = await sample(1.16);
       check(middle.y>first.y+20 && lower.y>middle.y+20 && lower.alpha>.6,'Drop must descend in the viewport');
-      const reverse = await sample(1.04);
+      const reverse = await sample(.98);
       check(Math.abs(reverse.y-middle.y)<2,'Drop should reverse with scrolling');
       const exit = await $('.overture').evaluate(el=>el.offsetHeight/innerHeight+.5);
       assert.equal((await sample(exit)).alpha,0);
@@ -386,9 +395,14 @@ async function exercise(browser, width, height, fallback = false) {
     });
     await group('journey', async () => {
       if (await $('.scroll-cta').isVisible()) await click('.scroll-cta');
-      else await page.evaluate(() => document.querySelector('.journey').scrollIntoView({behavior:'instant'}));
+      else await click('.quick-journey');
       await page.waitForFunction(() => Math.abs(document.querySelector('.travel').getBoundingClientRect().top) < 5);
       await active('[data-jump="0"]');
+      if(!phone) {
+        await page.waitForFunction(()=>document.activeElement.matches('.chapter.now h2'));
+        await page.keyboard.press('Tab');
+        await page.waitForFunction(()=>document.activeElement.matches('.chapter.now [data-detail]'));
+      }
       await wait(500);
       await page.evaluate(() => {
         const s = document.querySelector('.journey'), view = s.querySelector('.travel');

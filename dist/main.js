@@ -72,29 +72,48 @@ function clock(active,kind='select'){
     `<button data-${kind}="${i}" aria-pressed="${active===i}" aria-label="${name(s)} ${s.time}"><i></i>${s.time}</button>`).join('')}</div>`;
 }
 function archive(cards,full=false){
+  const heading=full?'h1':'h2';
   return `<section class="archive ${full?'standalone':''}" id="collection">
-    <div class="archive-cap"><div> <span class="eyebrow">The scent archive</span><${full?'h1':'h2'}>${t('香气档案','The collection')}</${full?'h1':'h2'}></div>
-    ${full?`<div class="switch">${btn('data-view="grid" aria-pressed="true"','expand',t('影像','Images'),'toggle')}${btn('data-view="list" aria-pressed="false"','list',t('按香调对照','Compare notes'),'toggle')}</div>`:link('#/archive',t('查看全部','View collection'))}</div>
-    <div class="archive-grid">${cards.map(s=>`<article class="tile" data-record="${s.id}">
-      <a href="${gallery(s)}" aria-label="${t('查看','View')} ${name(s)} ${s.time}"><div class="tile-photo">${assets(s,full?'eager':'lazy')}<span class="number">Nº ${num(scents.indexOf(s))}</span><span class="tile-see">${t('探索香气','Explore')}</span></div>
-      <div class="tile-heading">${display(s)}</div>
-      <p>${pair(s.family)}<b></b>${noteNames(s).join(' / ')}</p><div class="tile-compare">${s.chapters.map((n,i)=>`<span><small>${levels()[i]}</small>${name(n)}</span>`).join('')}</div>
+    <div class="archive-cap"><${heading}>${t('香气档案','The collection')}</${heading}>
+    ${full?`<div class="switch" role="group" aria-label="${t('档案视图','Collection view')}">
+      <button type="button" data-view="grid" aria-controls="archive-entries" aria-pressed="true">${t('影像','Images')}</button>
+      <button type="button" data-view="list" aria-controls="archive-entries" aria-pressed="false">${t('香调对照','Compare notes')}</button>
+    </div>`:link('#/archive',t('查看全部','View collection'))}</div>
+    <div class="archive-grid" id="archive-entries">${cards.map(s=>`<article class="tile" data-record="${s.id}">
+      <a href="${gallery(s)}" aria-label="${t('查看','View')} ${name(s)} ${s.time} · ${pair(s.family)} · ${s.chapters.map((n,i)=>levels()[i]+' '+name(n)).join(' · ')}">
+        <div class="tile-photo">${assets(s,full?'eager':'lazy')}<span class="tile-see">${t('探索香气','Explore')}</span></div>
+        <div class="tile-heading">${display(s)}</div>
+        <p><span>${pair(s.family)}</span><span>${noteNames(s).join(' / ')}</span></p>
+        <div class="tile-compare">${s.chapters.map((n,i)=>`<span><small>${levels()[i]}</small>${name(n)}</span>`).join('')}</div>
       </a>${heart(s)}</article>`).join('')}</div></section>`;
 }
 function invite(){
   return `<section class="invite"><img src="${media('moss')}" alt="" loading="lazy">
-    <div><div class="eyebrow">Scent finder</div><h2>${t('此刻，你想去哪里？','Where would you go?')}</h2>${link('#/finder',t('寻找我的香气','Find my scent'))}</div></section>`;
+    <div><h2>${t('此刻，你想去哪里？','Where would you go?')}</h2>${link('#/finder',t('寻找我的香气','Find my scent'))}</div></section>`;
 }
 function intro(s){
-  return `<div class="cover-text"><div class="tag"><span>EAU DE PAYSAGE</span><b></b>${t('风景香水','№ '+num(scents.indexOf(s)))}</div>
-  <h1 lang="en"><span>${s.title[0]}</span><em>${s.title[1]}</em></h1>
-  <p>${pair(s.poem)}</p>
-  ${link(gallery(s),t('探索'+s.cn+' '+s.time,'Explore '+s.time),'cover-link')}</div>`;
+  return `<div class="cover-text">
+    <div class="signature"><span>${t(s.cn+' '+s.time,s.time)}</span><b></b>${pair(s.family)}</div>
+    <h1 lang="en"><span>${s.title[0]}</span><em>${s.title[1]}</em></h1>
+    <p>${pair(s.poem)}</p>
+    <div class="cover-links">
+      <a class="cover-link" href="${gallery(s)}" aria-label="${t('探索香水','View fragrance')} · ${name(s)} ${s.time}">${t('探索香水','View fragrance')}</a>
+      <button type="button" class="quick-journey" data-story>${t('进入三调','Explore notes')}</button>
+    </div>
+  </div>`;
+}
+function enterJourney(){
+  closeSheet();
+  const story=$('#story');
+  // Moving focus makes Tab follow the chosen chapter instead of returning to the cover.
+  const heading=$('.chapter.now[data-ch="0"] h2',story);
+  (heading||story).focus({preventScroll:true});
+  story.scrollIntoView({behavior:motion()});
 }
 function storyText(s){
   return s.chapters.map((n,i)=>`<div class="chapter${i===0?' now':''}" data-ch="${i}">
   <div class="tag">0${i+1}<b></b>${noteRoles[i].toUpperCase()}</div>
-  <h2>${pair(n.title)}</h2>${!en?`<i>${n.title[1]}</i>`:''}
+  <h2 tabindex="-1">${pair(n.title)}</h2>${!en?`<i>${n.title[1]}</i>`:''}
   <p>${pair(n.body)}</p>
   <button data-detail="${i}">${name(n)}　·　${pair(n.sub)} ${icon('plus',17)}</button></div>`).join('');
 }
@@ -108,7 +127,7 @@ function home(){
     <div class="cover-live" aria-live="polite">${intro(s)}</div>
     <a class="glass-target" href="${gallery(s)}" aria-label="${t('互动查看瓶身','View bottle in 3D')}"><span>${icon('plus',17)}</span></a>
     <div class="cover-base">
-      <button class="scroll-cta" data-story><span></span>${t('向下探索','Scroll to explore')}</button>
+      <button class="scroll-cta" data-story><span></span>${t('进入三调','Explore notes')}</button>
       ${clock(index)}
       <div class="controls">
         <button type="button" data-step="-1" aria-label="${t('上一支','Previous fragrance')}">${t('上一支','Prev')}</button>
@@ -117,13 +136,13 @@ function home(){
     </div>
   </section>
   <section class="overture">
-    <div class="inscription"><div class="eyebrow">The landscape within</div>
+    <div class="inscription">
     <h2>${t('气味没有形状。<br>记忆，却有地形。','Scent has no shape.<br>Memory has a landscape.')}</h2>
     <p>${t('有些地方，闭上眼睛才能抵达。','Some places can only be reached with closed eyes.')}</p>
-    <div class="hairline"></div></div>
+    </div>
     <img class="drop" decoding="async" fetchpriority="low" src="${media('droplet')}" alt="">
   </section>
-  <section class="journey" id="story" aria-label="${t('气味章节','The fragrance journey')}">
+  <section class="journey" id="story" tabindex="-1" aria-label="${t('气味章节','The fragrance journey')}">
     <div class="travel">
       <div class="canopy">${s.scene.map((v,i)=>`<img src="${media(v)}" class="${i===0?'now':''}" alt="" loading="lazy">`).join('')}</div>
       <canvas class="air" aria-hidden="true"></canvas><div class="travel-shade"></div><div class="cleared"></div>
@@ -133,7 +152,7 @@ function home(){
       <a href="${gallery(s)}" class="go-view">${t('查看香水','View fragrance')}</a></div>
     </div>
   </section><section class="discover">
-   <div class="discover-inner"><div class="eyebrow">Eau de paysage</div><div class="discovery-label"></div></div>
+   <div class="discover-inner"><div class="discovery-label"></div></div>
   </section>${archive(scents)}${invite()}`;
   const cover=$('.cover'),travel=$('.travel'),story=$('.journey'), discovery=$('.discover'), lens=$('.loupe');
   const fog=weather($('.air',cover),s), deep=weather($('.air',travel),s);
@@ -143,7 +162,10 @@ function home(){
     $('.discovery-label').innerHTML=`<h2>${display(v)}</h2><p>${noteNames(v).join('　/　')}</p>${link(gallery(v),t('近看这支香气','Open fragrance'))}`;
     $('.travel-indicator').innerHTML=`<span>${name(v)}</span>　${v.time}`;
     $('.go-view').href=gallery(v);$('.glass-target').href=gallery(v);
-    $('.cover').dataset.id=v.id;$('.travel').dataset.id=v.id;
+    cover.dataset.id=travel.dataset.id=document.body.dataset.scene=v.id;
+    document.documentElement.style.setProperty('--tone',v.tone);
+    // Reuse the current chapter's asset URL, including the offline data URL.
+    introSection.style.setProperty('--scene-image','url("'+media(v.scene[0])+'")');
     $('.discover').style.setProperty('--tone',v.tone);
     if(viewer) viewer.switch(v);
   }
@@ -172,7 +194,7 @@ function home(){
     if(!a)return;
     if(a.hasAttribute('data-step'))choose(index+Number(a.dataset.step));
     if(a.hasAttribute('data-select'))choose(Number(a.dataset.select));
-    if(a.hasAttribute('data-story'))toChapter(0);
+    if(a.hasAttribute('data-story'))enterJourney();
   });
   on(cover,'touchstart',e=>{startX=e.touches[0].clientX;startY=e.touches[0].clientY;dragged=false},{passive:true});
   on(cover,'touchend',e=>{
@@ -214,8 +236,22 @@ function home(){
     if(b.hasAttribute('data-detail'))showNote(scent,+b.dataset.detail);
   });
   const introSection=$('.overture'), drop=$('.drop',introSection), plates=$('.cover-plates');
+  const ease=v=>{const x=Math.max(0,Math.min(1,v));return x*x*(3-2*x)};
   function updateDrop(view){
     const {top,height}=introSection.getBoundingClientRect();
+    const hero=1-top/view;
+    const passage=top+height>-view*2.25?'on':'off';
+    if(document.body.dataset.passage!==passage){
+      document.body.dataset.passage=passage;
+      mastTone();
+    }
+    if(top>-view*.4){
+      cover.style.setProperty('--entry',ease(hero/.2));
+      cover.style.setProperty('--words-alpha',1-ease((hero-.53)/.21));
+      cover.style.setProperty('--words-visibility',hero>=.74?'hidden':'visible');
+    }
+    const reveal=String(ease(((top+height)/view+.03)/.42));
+    if(travel.style.getPropertyValue('--reveal')!==reveal)travel.style.setProperty('--reveal',reveal);
     if(reduce.matches){
       drop.style.opacity=top+height>0&&view-top>=Math.min(height*.67,view*.74)?'1':'0';
       return;
@@ -228,7 +264,11 @@ function home(){
       return;
     }
     const screenY=view*(.37+.38*p+.19*p*p);
-    const fade=Math.min(1,p/.17,(1-p)/.22);
+    // The photograph's clear glass occupies the middle of its square canvas.
+    // Hide its contour before either edge meets the section's clipping boundary.
+    const side=Math.max(1,Math.min(drop.offsetWidth,drop.offsetHeight)), center=screenY-top;
+    const edge=Math.min((center-side*.07)/(.34*side),(height-center-side*.01)/(.30*side));
+    const fade=Math.min(1,p/.17,(1-p)/.22)*Math.max(0,Math.min(1,edge));
     drop.style.transform='translate3d(0,calc('+(screenY-top)+'px - 50%),0)';
     drop.style.opacity=fade*fade*(3-2*fade);
   }
@@ -266,19 +306,20 @@ function home(){
   cleanups.push(()=>{cancelAnimationFrame(rest);io.disconnect()});
 }
 
-
-
+function sprayLabel(step){
+  return t(['试喷前调','再喷中调','再喷后调'][step],['Spray top note','Spray heart note','Spray base note'][step]);
+}
 function stage(s,small=false){
   return `<div class="object-stage ${small?'inline':''}" data-art="${s.id}">
     <img src="${media(s.object)}" class="land" alt="">
     <div class="vapor" aria-hidden="true"></div><output class="trace" aria-live="polite"></output>
     <canvas class="air" aria-hidden="true"></canvas><div class="floor"></div>
-    <div class="flacon-wrap"><canvas class="flacon" tabindex="0" role="button" aria-label="${t('试喷香水，方向键旋转瓶身','Spray perfume. Use arrow keys to rotate.')}"></canvas></div>
+    <div class="flacon-wrap"><canvas class="flacon" tabindex="0" role="button" aria-keyshortcuts="ArrowLeft ArrowRight Enter Space Home Escape"></canvas></div>
     <div class="obj-tools">
     <button type="button" data-spin class="round" title="${t('旋转瓶身','Turn bottle')}">${t('转动','Turn')}</button>
     ${btn('data-zoom aria-pressed="false"','zoom',t('放大细节','Zoom in'))}
     ${btn('data-reset','collapse',t('还原视角','Reset view'))}</div>
-    <div class="object-floor"><span>${t('拖动旋转','Drag to turn')}　360°</span><button data-spray>${icon('spray',18)} ${t('轻按试喷','Spray')}</button></div>
+    <div class="object-floor"><span>${t('拖动旋转','Drag to turn')}　360°</span><button type="button" data-spray>${icon('spray',18)}<span>${sprayLabel(0)}</span></button></div>
     </div>`;
 }
 function mountStage(root,s,inline=false){
@@ -287,6 +328,14 @@ function mountStage(root,s,inline=false){
   const flacon=window.createFlacon(canvas,{...s,image,reduced:reduce.matches,inline});
   effects.push(flacon);
   let zoomed=false,timer,sprayStep=0,active=s;
+  const sprayText=$('[data-spray] span',root);
+  function setNextSpray(step){
+    sprayStep=step;
+    const label=sprayLabel(step);
+    sprayText.textContent=label;
+    canvas.setAttribute('aria-label',label+t('，左右方向键旋转瓶身，Home 键复位','. Use left and right arrow keys to rotate. Home resets the bottle.'));
+  }
+  setNextSpray(0);
   function fadeTrace(){
     clearTimeout(timer);
     root.classList.remove('spritz');
@@ -301,54 +350,69 @@ function mountStage(root,s,inline=false){
     b.innerHTML=icon(on?'shrink':'zoom');
     root.classList.toggle('zoomed',on);flacon.zoom(on);
   }
-  function plume(){
+  function resetView(){
+    fadeTrace();setNextSpray(0);scale(false);flacon.reset();
+  }
+  function plume(fromPointer=false){
     if(zoomed)scale(false);
     fadeTrace();
-    const step=sprayStep%3, n=active.chapters[step];
+    const step=sprayStep, n=active.chapters[step];
     $('.vapor',root).innerHTML=texture(active,step);
     $('.trace',root).innerHTML=`<small>${levels()[step]}　/　0${step+1}</small><span>${name(n)}</span>`;
     flacon.setNote(step);
-    sprayStep++;
+    setNextSpray((step+1)%active.chapters.length);
+    // The 3D viewer already triggers the physical spray for a pointer tap.
+    if(!fromPointer)flacon.spray();
     void root.offsetHeight;
     root.classList.add('spritz');
     timer=setTimeout(fadeTrace,3600);
     mist?.burst(.58,.29);
   }
-  let xy;
-  on(canvas,'pointerdown',e=>{xy=[e.clientX,e.clientY]});
-  on(canvas,'pointerup',e=>{if(xy&&Math.hypot(e.clientX-xy[0],e.clientY-xy[1])<5)plume();xy=null});
+  let tap;
+  on(canvas,'pointerdown',e=>{
+    if(e.button===0&&e.isPrimary!==false)tap={id:e.pointerId,x:e.clientX,y:e.clientY};
+  });
+  on(canvas,'pointermove',e=>{
+    if(tap?.id===e.pointerId&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)>=5)tap=null;
+  });
+  function endTap(e){
+    if(tap?.id!==e.pointerId)return;
+    tap=null;
+    if(e.type==='pointerup')plume(true);
+  }
+  for(const event of ['pointerup','pointercancel','lostpointercapture'])on(canvas,event,endTap);
+  on(canvas,'click',e=>{if(e.detail===0)plume()});
   on(canvas,'keydown',e=>{
     if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();flacon.turn((e.key==='ArrowRight'?1:-1)*Math.PI/4)}
-    if(e.key==='Enter'||e.key===' '){e.preventDefault();if(!e.repeat){plume();flacon.spray()}}
-    if(e.key==='Home'||e.key==='Escape'){e.preventDefault();scale(false);flacon.reset()}
+    if(e.key==='Enter'||e.key===' '){e.preventDefault();if(!e.repeat)plume()}
+    if(e.key==='Home'||e.key==='Escape'){e.preventDefault();resetView()}
   });
   on(root,'click',e=>{
     const b=e.target.closest('button');if(!b)return;
     if(b.hasAttribute('data-zoom'))scale(!zoomed);
-    if(b.hasAttribute('data-spray')){plume();flacon.spray()}
+    if(b.hasAttribute('data-spray'))plume();
     if(b.hasAttribute('data-spin'))flacon.turn(Math.PI*.5);
-    if(b.hasAttribute('data-reset')){fadeTrace();sprayStep=0;scale(false);flacon.reset()}
+    if(b.hasAttribute('data-reset'))resetView();
   });
   cleanups.push(()=>clearTimeout(timer));
   return {
     focus(i){flacon.setNote(i);mist?.burst(.5,.3+.2*i)},
     switch(next){
-      active=next;sprayStep=0;fadeTrace();
+      active=next;
       if(!reduce.matches){
         const previous=image.cloneNode();previous.classList.add('departing');
         image.after(previous);
         previous.animate([{opacity:.92},{opacity:0}],{duration:850,easing:'ease-out'}).onfinish=()=>previous.remove();
       }
       root.dataset.art=next.id;image.src=media(next.object);mist?.setScent(next.id);
-      scale(false);flacon.setScent({...next,image});flacon.reset();
+      flacon.setScent({...next,image});resetView();
     }
   };
 }
 function productInfo(s){
-  const i=scents.indexOf(s);
   return `<div class="dossier-body">
-    <div class="folio"><span class="eyebrow">Eau de paysage &nbsp; / &nbsp; Nº ${num(i)}</span>${heart(s)}</div>
-    <h1>${display(s)}</h1><div class="roman">${t(s.en,s.cn+' · 气味地形')}</div>
+    <div class="folio"><h1 aria-live="polite" aria-atomic="true">${display(s)}</h1>${heart(s)}</div>
+    <div class="roman" lang="${t('en','zh-CN')}">${t(s.en,s.cn+' · 气味地形')}</div>
     <p class="desc">${pair(s.description)}</p>
     <div class="formula"><span>${pair(s.family)}</span><b></b>${pair(s.feel)}</div>
     <div class="note-index">${s.chapters.map((n,k)=>`<button data-detail="${k}">
@@ -401,28 +465,33 @@ function dossier(){
 function showNote(s,i){
   const n=s.chapters[i];
   openSheet('detail',`<div class="note-art">${texture(s,i)}</div><div class="note-panel">
+  <h2 id="sheet-name" aria-live="polite">${name(n)}<i lang="${t('en','zh-CN')}">${t(n.en,n.cn)}</i></h2>
   <div class="tag">${s.time}<b></b>${levels()[i]} ${en?'':noteRoles[i].toUpperCase()}</div>
-  <h2 id="sheet-name">${name(n)}<i>${t(n.en,n.cn)}</i></h2>
   <p>${pair(n.fact)}</p>
-  <div class="note-switch">${s.chapters.map((v,j)=>`<button data-botanic="${j}" aria-pressed="${i===j}">${name(v)}</button>`).join('')}</div></div>`);
-  $('.note-switch').onclick=e=>{const dest=e.target.closest('button');if(dest){showNote(s,+dest.dataset.botanic);$('[aria-pressed=true]',sheet).focus({preventScroll:true})}};
+  <div class="note-switch" role="group" aria-label="${t('切换香材','Choose an ingredient')}">${s.chapters.map((v,j)=>`<button data-botanic="${j}" aria-pressed="${i===j}">${name(v)}</button>`).join('')}</div></div>`);
+  $('.note-switch',sheet).onclick=e=>{
+    const dest=e.target.closest('[data-botanic]');
+    if(!dest||dest.getAttribute('aria-pressed')==='true')return;
+    showNote(s,+dest.dataset.botanic);
+    $('[aria-pressed=true]',sheet).focus();
+  };
 }
 function about(){
   main.innerHTML=`<section class="editorial">
     <img src="${media('forest')}" alt=""><canvas class="air" aria-hidden="true"></canvas>
-    <div><div class="eyebrow">SCENT ATLAS &nbsp; / &nbsp; Our story</div>
+    <div>
     <h1>${t('气味是另一种抵达。','Another way to arrive.')}</h1>
     <i>${t('An atlas of places, kept in scent.','气味地形')}</i></div>
   </section>
   <section class="essay">
-    <div><div class="eyebrow">01　/　Memory</div><h2>${t('记住一处地方','To remember a place')}</h2>
+    <div><h2>${t('记住一处地方','To remember a place')}</h2>
     <p>${t('回到一片森林，有时只需要闻到雨打在树皮上的味道。我们从这些小小的瞬间出发，用气味画一张地图。','Sometimes the smell of wet bark is all it takes to return to a forest. Our atlas begins with moments like these.')}</p>
     <p>${t('地图上有三个时刻。04:17，林间的雨刚刚停。06:32，海风带走最后一点睡意。19:08，沙丘还留着太阳的温度。','Three times mark the map. At 04:17 the rain stops. At 06:32 a breeze blows in from the sea. At 19:08 the dunes still hold the sun.')}</p></div>
     <figure><img src="${media('cedar')}" alt="${t('晨光穿过雪松','First light through cedar')}" loading="lazy"></figure>
   </section>
   <section class="essay second">
     <figure><img src="${media('studio')}" alt="${t('窗边的香材与手记','A notebook and aromatic extracts')}" loading="lazy"></figure>
-    <div><div class="eyebrow">02　/　Composition</div><h2>${t('把风景写进香调','Composing a landscape')}</h2>
+    <div><h2>${t('把风景写进香调','Composing a landscape')}</h2>
     <p>${t('怎样留下雨后湿冷的空气？在「雨后」的构想里，佛手柑像穿过薄雾的第一束光。苔藓把视线引到脚边，最后留在衣角的，是一小片干燥的雪松。','What would keep the coolness of rain? We imagined bergamot as the first light through mist, moss drawing the eye down to the forest floor, and cedar holding warmth in the cuff of a sleeve.')}</p>
     <p>${t('气味地形是一项实验香氛企划。三支风景香水都处于概念阶段，你可以将喜欢的时刻收藏，或带走一张风景卡。','Scent Atlas is a conceptual fragrance project. Save a favourite, or take a postcard of a landscape with you.')}</p>
     ${link('#/archive',t('翻阅香气档案','Browse the archive'))}</div>
@@ -446,24 +515,34 @@ function quizContent(){
   if(q===3){
     const winner=quiz.find(v=>quiz.filter(x=>x===v).length>1)??quiz[1];
     const s=scents[winner];
-    const why=quiz.map((id,i)=>id===winner?answers[i][order[i].indexOf(id)]:null).filter(Boolean).join(t('，还有',' and '));
+    // With three different answers the chosen note breaks the tie.
+    const noteMatch=quiz[1]===winner;
+    const reasons=noteMatch?[
+      t('你选的青苔，在佛手柑的清苦之后，透出雨后林间的凉意。','The cool moss you chose unfolds beneath crisp bergamot.'),
+      t('你选的鼠尾草，衬着海盐的咸鲜，像一阵清晨的海风。','The sage you chose meets sea salt in a cool morning breeze.'),
+      t('你选的胡椒带一点辛辣，散去后，檀香留下日晒的暖意。','The pepper you chose gives way to warm sandalwood.')
+    ]:[
+      t('你向往雨后雾林的宁静。湿润的苔藓与雪松，留住独处的片刻。','Moss and cedar recall the quiet of your forest after rain.'),
+      t('你想在清晨的海岸迎风而行。海盐和鼠尾草，带来那份自在。','Salt and sage carry the freedom of your shore at dawn.'),
+      t('你想留住暮色里沙丘的暖意。鸢尾与檀香，让余温慢慢散开。','Iris and sandalwood hold the warmth of your dunes at dusk.')
+    ];
     return `<section class="result">
       <div class="result-art">${assets(s,'eager')}<canvas class="air" aria-hidden="true"></canvas></div>
-      <div class="result-body"><div class="eyebrow">Your scent　/　Nº ${num(winner)}</div>
-      <h1>${display(s)}</h1><i>${t(s.en,s.cn+' · 气味地形')}</i>
-      <p>${t('你选了','You chose ')}${why}${t('。','. ')}${pair(s.description)}</p>
-      <div class="formula">${noteNames(s).join('　/　')}</div>
+      <div class="result-body">
+      <h1 aria-label="${t('为你推荐','Your scent')} · ${name(s)} ${s.time}">${display(s)}</h1>
+      <i lang="${t('en','zh-CN')}">${t(s.en,s.cn+' · 气味地形')}</i>
+      <p>${reasons[winner]}</p>
+      <div class="formula">${noteNames(s).join(' / ')}</div>
       <div class="actions">${link(gallery(s),t('探索这支香气','Explore the fragrance'),'ink-btn')}${heart(s)}</div>
       <div class="dossier-links"><button data-repeat>${t('重新选香','Start again')}</button><button data-print="${s.id}">${icon('card',17)} ${t('保存风景卡','Save a postcard')}</button></div></div></section>`;
   }
   return `<section class="quiz">
-    <div class="quiz-head">
-    <div class="eyebrow">Scent finder　/　0${q+1} — 03</div>
-    <h1>${questions[q]}</h1></div>
-    <div class="choices">${answers[q].map((txt,i)=>`<button data-answer="${order[q][i]}" class="choice" style="--i:${i}">${q===1?texture(scents[order[q][i]],i===1?0:1):`<img src="${media(images[q][i])}" draggable="false" alt="">`}<span class="choice-name">${txt}</span></button>`).join('')}</div>
+    <div class="quiz-head"><h1 aria-describedby="finder-progress">${questions[q]}</h1></div>
+    <div class="choices">${answers[q].map((txt,i)=>`<button data-answer="${order[q][i]}" class="choice">${q===1?texture(scents[order[q][i]],i===1?0:1):`<img src="${media(images[q][i])}" draggable="false" alt="">`}<span class="choice-name">${txt}</span></button>`).join('')}</div>
     <div class="steps">
       ${q?`<button data-rewind>${t('上一步','Back')}</button>`:'<span></span>'}
-      <div>${[0,1,2].map(i=>`<i class="${q>=i?'done':''}"></i>`).join('')}</div>
+      <div id="finder-progress"><span>${t('第 '+(q+1)+' 题，共 3 题','Question '+(q+1)+' of 3')}</span>
+        ${[0,1,2].map(i=>`<i aria-hidden="true" class="${q>=i?'done':''}"></i>`).join('')}</div>
       ${q?`<button data-repeat>${t('重选','Start again')}</button>`:`<a href="#/archive">${t('看全部','All scents')}</a>`}
     </div></section>`;
 }
@@ -490,8 +569,6 @@ function finder(){
   });
 }
 
-
-
 function openSheet(type,html){
   if(cardURL){URL.revokeObjectURL(cardURL);cardURL=null}
   version++;
@@ -505,12 +582,24 @@ function closeSheet(){
   if(cardURL){URL.revokeObjectURL(cardURL);cardURL=null}
   version++;
 }
-function library(key){
+const sessionOnly=new Set();
+let undoTimer;
+function saveMessage(){
+  return sessionOnly.size
+    ?t('部分更改仅在本次访问中有效。','Some changes will last only for this visit.')
+    :t('清单保存在当前浏览器。','Saved in this browser.');
+}
+function library(key,removed=null){
+  clearTimeout(undoTimer);
+  const wasOpen=sheet.open&&sheet.classList.contains('drawer');
+  const undo=removed?`<div class="undo-bar"><span role="status">${t('已移除 ','Removed ')}${name(canon(removed.id))}</span>
+    <button data-undo="${key}" data-id="${removed.id}" data-at="${removed.at}">${t('撤销','Undo')}</button></div>`:'';
+
   const list=saved[key].map(canon);const isHeart=key==='heart';
   const tabs=`<div class="tabs"><button data-open="heart" aria-pressed="${isHeart}">${t('我的收藏','Favourites')}　${saved.heart.length}</button>
     <button data-open="try" aria-pressed="${!isHeart}">${t('试香清单','Sample list')}　${saved.try.length}</button></div>`;
   const entries=list.map(s=>`<div class="saved-entry">
-    <a class="thumb" href="${gallery(s)}">${assets(s,'eager')}</a>
+    <a class="thumb" href="${gallery(s)}" tabindex="-1" aria-hidden="true">${assets(s,'eager')}</a>
     <div class="saved-info"><a href="${gallery(s)}">${display(s)}</a><p>${noteNames(s).join(' / ')}</p>
     <div>${isHeart?`<button data-save="try" data-id="${s.id}"></button>`:`<button data-print="${s.id}">${icon('card',16)} ${t('保存风景卡','Postcard')}</button>`}</div></div>
     ${btn(`data-remove="${key}" data-id="${s.id}"`,'close',t('移除','Remove')+' '+name(s),'remove')}</div>`).join('');
@@ -518,18 +607,32 @@ function library(key){
     ${icon(isHeart?'heart':'list',32)}<h3>${isHeart?t('收藏一处风景','Save a landscape'):t('挑选想试的香气','Choose a fragrance')}</h3>
     <p>${isHeart?t('轻触香水旁的心形，留住喜欢的时刻。','Use the heart on a fragrance to keep it here.'):t('在香水详情中加入清单，随时比较香调。','Add scents from their detail pages to compare notes.')}</p>${link('#/archive',t('翻阅香气档案','Browse the collection'))}</div>`;
   const compare=list.length>1&&!isHeart?`<div class="compare"><h3>${t('香调对照','Compare notes')}</h3>
-    <table><thead><tr><th>${t('时刻','Time')}</th>${list.map(s=>`<th>${s.time}</th>`).join('')}</tr></thead>
-    <tbody>${levels().map((l,i)=>`<tr><th>${l}</th>${list.map(s=>`<td>${name(s.chapters[i])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:'';
-  openSheet('drawer',`<div class="drawer-head"><div class="eyebrow">Scent Atlas</div><h2 id="sheet-name">${t('我的香气','My scents')}</h2></div>
-    ${tabs}${entries||empty}${compare}
+    <table aria-label="${t('香调对照','Compare notes')}"><thead><tr><th scope="col">${t('香水','Scent')}</th>${list.map(s=>`<th scope="col"><span>${name(s)}</span><small>${s.time}</small></th>`).join('')}</tr></thead>
+    <tbody>${levels().map((l,i)=>`<tr><th scope="row">${l}</th>${list.map(s=>`<td>${name(s.chapters[i])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:'';
+  openSheet('drawer',`<div class="drawer-head"><h2 id="sheet-name">${t('我的香气','My scents')}</h2></div>
+    ${tabs}${undo}${entries||empty}${compare}
     ${entries?`<div class="library-end">${link('#/archive',t('继续探索','Keep exploring'))}</div>`:''}
-    <p class="unreleased">${t('清单保存在当前浏览器。概念香水尚未发售，暂不提供寄送。','Saved in this browser. Concept fragrances are not available for delivery.')}</p>`);
+    <p class="unreleased"><span data-storage role="status">${saveMessage()}</span> ${t('概念香水尚未发售，暂不提供寄送。','Concept fragrances are not available for delivery.')}</p>`);
   syncSaved();
+  if(wasOpen&&!removed) $('.tabs [aria-pressed=true]',sheet).focus({preventScroll:true});
+  if(removed){
+    const bar=$('.undo-bar',sheet);
+    // Keep Undo available to keyboard users while they are interacting with it.
+    undoTimer=setTimeout(()=>{if(!bar.matches(':focus-within,:hover'))bar.remove()},9000);
+  }
+}
+function persistList(key){
+  const ok=write(key,saved[key]);
+  if(ok)sessionOnly.delete(key);else sessionOnly.add(key);
+  syncSaved();
+  const status=$('[data-storage]',sheet);
+  if(status)status.textContent=saveMessage();
+  return ok;
 }
 function save(key,id){
-  const arr=saved[key], pos=arr.indexOf(id); const add=pos===-1;
+  const arr=saved[key],pos=arr.indexOf(id),add=pos===-1;
   if(add)arr.push(id);else arr.splice(pos,1);
-  const ok=write(key,arr);syncSaved();
+  const ok=persistList(key);
   if(!sheet.open)toast((add?(key==='heart'?t('已收藏','Saved'):t('已加入试香清单','Added to sample list')):t('已移除','Removed'))+'　'+name(canon(id))+(ok?'':t(' · 仅本次有效',' · This visit only')));
 }
 function syncSaved(){
@@ -568,16 +671,16 @@ async function printCard(s){
     view.innerHTML=`<img src="${url}" alt="${name(s)} ${s.time}"><a href="${url}" download="Scent-Atlas-${s.time.replace(':','')}.png" class="ink-btn">${t('保存风景卡','Save postcard')}　PNG</a>`;
   }catch(error){
     if(id!==version)return;
-    view.innerHTML=`<img class="packshot" src="${media(s.id+'Hero')}" alt="${name(s)}"><a class="ink-btn" download="Scent-Atlas-${s.id}.webp" href="${media(s.id+'Hero')}">${t('保存风景原图','Save landscape image')}</a>`;
+    view.innerHTML=`<p>${t('风景卡生成失败。请重试，或先保存风景原图。','The postcard could not be created. Try again or save the original landscape.')}</p><button class="paper-btn" data-retry="${s.id}">${t('重新生成','Try again')}</button><img class="packshot" src="${media(s.id+'Hero')}" alt="${name(s)}"><a class="ink-btn" download="Scent-Atlas-${s.id}.webp" href="${media(s.id+'Hero')}">${t('保存风景原图','Save landscape image')}</a>`;
   }
 }
 function focusHeading(){
-  const h=$('h1',main)||main;
+  const h=(routeKey.startsWith('#/journey/')&&$('#story'))||$('h1',main)||main;
   h.setAttribute('tabindex','-1');h.focus({preventScroll:true});
 }
 function mastTone(){
   const over=page==='home'||page==='about';
-  mast.classList.toggle('solid',!over||scrollY>innerHeight*.72);
+  mast.classList.toggle('solid',!over||(page==='home'?document.body.dataset.passage==='off':scrollY>innerHeight*.62));
   mast.classList.toggle('moved',scrollY>44);
 }
 function remember(data,replace=false){
@@ -599,6 +702,7 @@ function render(pos,focus=false){
   quiz=history.state?.quiz||[];
   document.documentElement.lang=t('zh-CN','en');
   document.body.dataset.page=page;
+  if(page!=='home'){delete document.body.dataset.passage;delete document.body.dataset.scene}
   document.documentElement.style.setProperty('--tone',scent.tone);
   document.title=({home:t('气味地形','Eau de paysage'),archive:t('香气档案','Collection'),about:t('品牌故事','Our story'),finder:t('寻香指南','Scent finder'),scent:name(scent)+' '+scent.time})[page]+' · SCENT ATLAS';
   header();foot.hidden=false;
@@ -632,7 +736,7 @@ document.addEventListener('click',e=>{
   if(url.startsWith('#/')){
     e.preventDefault();
     if(page==='home'&&url==='#/'&&b.closest('nav')){
-      closeSheet();$('#story').scrollIntoView({behavior:motion()});return;
+      enterJourney();return;
     }
     navigate(url);return
   }
@@ -644,7 +748,18 @@ document.addEventListener('click',e=>{
     en=!en;write('lang',en?'en':'zh');render(y);return;
   }
   if(has('save')){save(d.save,d.id);return}
-  if(has('remove')){save(d.remove,d.id);library(d.remove);return}
+  if(has('remove')){
+    const at=saved[d.remove].indexOf(d.id);
+    if(at<0)return;
+    save(d.remove,d.id);library(d.remove,{id:d.id,at});return;
+  }
+  if(has('undo')){
+    const list=saved[d.undo];
+    if(!list.includes(d.id))list.splice(Number(d.at),0,d.id);
+    persistList(d.undo);library(d.undo);
+    $('[data-remove][data-id="'+d.id+'"]',sheet)?.focus({preventScroll:true});return;
+  }
+  if(has('retry')){printCard(canon(d.retry));return}
   if(has('print')){printCard(canon(d.print));return}
   if(has('view')){
     $('.archive-grid').classList.toggle('as-list',d.view==='list');
@@ -657,8 +772,10 @@ history.scrollRestoration='manual';
 window.addEventListener('popstate',e=>{if(!location.hash||location.hash==='#/')lastScene=0;render(e.state?.pos,true)});
 window.addEventListener('scroll',()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(mastTone)},{passive:true});
 reduce.addEventListener('change',()=>render(scrollY));
-window.addEventListener('storage',()=>{
-  saved={heart:getIds('heart'),try:getIds('try')};syncSaved();
+window.addEventListener('storage',e=>{
+  if(e.key&&!['atlas.heart','atlas.try'].includes(e.key))return;
+  for(const key of ['heart','try'])if(!sessionOnly.has(key))saved[key]=getIds(key);
+  syncSaved();
   if(sheet.open&&$('.tabs',sheet))library($('.tabs [aria-pressed=true]',sheet).dataset.open);
 });
 const old={top:'#/',collection:'#/archive',story:'#/journey/rain',bottle:'#/scent/rain','note-top':'#/journey/rain','note-heart':'#/journey/rain','note-base':'#/journey/rain'};
