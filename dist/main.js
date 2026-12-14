@@ -22,24 +22,20 @@ const assets = (s,loading='lazy')=>`<img class="packshot" src="${media(s.id+'Her
 const texture = (s,n)=>`<span class="texture" style="background-image:url('${media('botany')}');background-position:${n*50}% ${scents.indexOf(s)*50}%" aria-hidden="true"></span>`;
 const motion = () => reduce.matches?'instant':'smooth';
 const paths={
-  right:'M3 12h18m-7-7 7 7-7 7',left:'M21 12H3m7-7-7 7 7 7',up:'M12 21V3m-7 7 7-7 7 7',diag:'M5 19 19 5M5 5h14v14',
-  down:'M12 2v20m-7-7 7 7 7-7',plus:'M4 12h16M12 4v16',close:'M4 4l16 16M4 20 20 4',tick:'m4 12 5 5L20 6',
+  plus:'M4 12h16M12 4v16',close:'M4 4l16 16M4 20 20 4',tick:'m4 12 5 5L20 6',
   heart:'M12 20.8 3.8 13A5.9 5.9 0 0 1 12 4.6 5.9 5.9 0 0 1 20.2 13Z',
   menu:'M2 8h20M2 16h20',card:'M2 4h20v16H2zM13 7v10m3-8h3m-3 3h3M4.5 15l3-4 3 4',
   zoom:'M10 3a7 7 0 1 0 0 14 7 7 0 1 0 0-14m5 12 6.5 6.5M6.5 10h7M10 6.5v7',
   shrink:'M10 3a7 7 0 1 0 0 14 7 7 0 1 0 0-14m5 12 6.5 6.5M6.5 10h7',
-  spin:'m6 8-3 3-3-3m3 3a9 9 0 1 1 2.4 7.2',spray:'M2 11h10v10H2zM4 11V7h6v4M7 7V4h4M14 4h.5M18 2h.5M18 6h.5M22 1h.5M22 5h.5M22 9h.5',
+  spray:'M2 11h10v10H2zM4 11V7h6v4M7 7V4h4M14 4h.5M18 2h.5M18 6h.5M22 1h.5M22 5h.5M22 9h.5',
   list:'M3 6h2m4 0h12M3 12h2m4 0h12M3 18h2m4 0h12',
-  download:'M12 2v13m-6-6 6 6 6-6M3 15v6h18v-6',
   expand:'M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6',collapse:'M9 3v6H3m12-6v6h6m0 6h-6v6M3 15h6v6',
   sound:'M3 10v4m4-8v12m5-15v18m5-14v10m4-7v4',mute:'M3 11v2m4-5v8m5-6v4m5-6v8m4-5v2',
-  drop:'M12 2C9 7 4.5 11 4.5 15a7.5 7 0 0 0 15 0c0-4-4.5-8-7.5-13ZM8 15c.1 2 1.5 3 3 3',
-  compass:'M12 2a10 10 0 1 1-.01 0M8 16l2.3-5.7L16 8l-2.3 5.7z'
+  drop:'M12 2C9 7 4.5 11 4.5 15a7.5 7 0 0 0 15 0c0-4-4.5-8-7.5-13ZM8 15c.1 2 1.5 3 3 3'
 };
 const icon=(id,size=20)=>`<svg class="ic ic-${id}" aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round" stroke-linecap="round"><path d="${paths[id]}"/></svg>`;
 const btn=(attr,ico,label,cls='round')=>`<button type="button" ${attr} class="${cls}" aria-label="${label}" title="${label}">${icon(ico)}</button>`;
-const arrow=()=>'<svg aria-hidden="true" width="36" height="14" viewBox="0 0 36 14" fill="none" stroke="currentColor"><path d="M0 7h34L27 1m7 6-7 6"/></svg>';
-const link=(url,txt,cls='line-link')=>`<a href="${url}" class="${cls}">${txt}${arrow()}</a>`;
+const link=(url,txt,cls='line-link')=>`<a href="${url}" class="${cls}">${txt}</a>`;
 const logo=()=>`<a class="logo" href="#/" aria-label="SCENT ATLAS ${t('首页','Home')}">SCENT ATLAS<span>气 味 地 形</span></a>`;
 function navigation(){
   return [['home',t('气味旅程','Journey'),'#/'],['archive',t('香气档案','Collection'),'#/archive'],['finder',t('寻香指南','Scent finder'),'#/finder'],['about',t('品牌故事','Our story'),'#/about']]
@@ -51,7 +47,7 @@ function header(){
   <button data-open="heart" class="lib" title="${t('我的收藏','Favourites')}" aria-label="${t('我的收藏','Favourites')}">${icon('heart',21)}<sup></sup></button>
   ${btn('data-open="menu"','menu',t('菜单','Menu'),'hamb')}</div>`;
   $('a.skip').textContent=t('跳过导航','Skip to content');
-  foot.innerHTML=`<div>${logo()}<nav>${navigation()}</nav><button data-top>${t('回到顶部','Back to top')} ${icon('up',16)}</button></div>
+  foot.innerHTML=`<div>${logo()}<nav>${navigation()}</nav><button data-top>${t('回到顶部','Back to top')}</button></div>
   <div><span>© SCENT ATLAS</span><span>${t('实验香氛概念作品 · 暂未发售','A conceptual fragrance project · Not for sale')}</span><button data-open="heart">${t('我的收藏','Favourites')} ${icon('heart',16)}</button></div>`;
 }
 function dispose(){
@@ -80,8 +76,8 @@ function archive(cards,full=false){
     <div class="archive-cap"><div> <span class="eyebrow">The scent archive</span><${full?'h1':'h2'}>${t('香气档案','The collection')}</${full?'h1':'h2'}></div>
     ${full?`<div class="switch">${btn('data-view="grid" aria-pressed="true"','expand',t('影像','Images'),'toggle')}${btn('data-view="list" aria-pressed="false"','list',t('按香调对照','Compare notes'),'toggle')}</div>`:link('#/archive',t('查看全部','View collection'))}</div>
     <div class="archive-grid">${cards.map(s=>`<article class="tile" data-record="${s.id}">
-      <a href="${gallery(s)}" aria-label="${t('查看','View')} ${name(s)} ${s.time}"><div class="tile-photo">${assets(s,full?'eager':'lazy')}<span class="number">Nº ${num(scents.indexOf(s))}</span><span class="tile-see">${t('探索香气','Explore')} ${icon('diag',18)}</span></div>
-      <div class="tile-heading">${display(s)} ${icon('diag',22)}</div>
+      <a href="${gallery(s)}" aria-label="${t('查看','View')} ${name(s)} ${s.time}"><div class="tile-photo">${assets(s,full?'eager':'lazy')}<span class="number">Nº ${num(scents.indexOf(s))}</span><span class="tile-see">${t('探索香气','Explore')}</span></div>
+      <div class="tile-heading">${display(s)}</div>
       <p>${pair(s.family)}<b></b>${noteNames(s).join(' / ')}</p><div class="tile-compare">${s.chapters.map((n,i)=>`<span><small>${levels()[i]}</small>${name(n)}</span>`).join('')}</div>
       </a>${heart(s)}</article>`).join('')}</div></section>`;
 }
@@ -114,7 +110,10 @@ function home(){
     <div class="cover-base">
       <button class="scroll-cta" data-story><span></span>${t('向下探索','Scroll to explore')}</button>
       ${clock(index)}
-      <div class="controls">${btn('data-step="-1"','left',t('上一支','Previous fragrance'))}${btn('data-step="1"','right',t('下一支','Next fragrance'))}</div>
+      <div class="controls">
+        <button type="button" data-step="-1" aria-label="${t('上一支','Previous fragrance')}">${t('上一支','Prev')}</button>
+        <button type="button" data-step="1" aria-label="${t('下一支','Next fragrance')}">${t('下一支','Next')}</button>
+      </div>
     </div>
   </section>
   <section class="overture">
@@ -131,7 +130,7 @@ function home(){
       <div class="travel-indicator"></div><div class="chapters">${storyText(s)}</div>
       <div class="chapter-steps">${levels().map((v,i)=>`<button data-jump="${i}" aria-pressed="${i===0}">0${i+1}　${v}</button>`).join('')}</div>
       <div class="travel-end"><button data-swirl aria-pressed="false">${icon('drop')}<span>${pair(s.gesture)}</span></button>
-      <a href="${gallery(s)}" class="go-view">${t('查看香水','View fragrance')} ${icon('diag',17)}</a></div>
+      <a href="${gallery(s)}" class="go-view">${t('查看香水','View fragrance')}</a></div>
     </div>
   </section><section class="discover">
    <div class="discover-inner"><div class="eyebrow">Eau de paysage</div><div class="discovery-label"></div></div>
@@ -256,7 +255,7 @@ function stage(s,small=false){
     <canvas class="air" aria-hidden="true"></canvas><div class="floor"></div>
     <div class="flacon-wrap"><canvas class="flacon" tabindex="0" role="button" aria-label="${t('试喷香水，方向键旋转瓶身','Spray perfume. Use arrow keys to rotate.')}"></canvas></div>
     <div class="obj-tools">
-    ${btn('data-spin','spin',t('旋转瓶身','Turn bottle'))}
+    <button type="button" data-spin class="round" title="${t('旋转瓶身','Turn bottle')}">${t('转动','Turn')}</button>
     ${btn('data-zoom aria-pressed="false"','zoom',t('放大细节','Zoom in'))}
     ${btn('data-reset','collapse',t('还原视角','Reset view'))}</div>
     <div class="object-floor"><span>${t('拖动旋转','Drag to turn')}　360°</span><button data-spray>${icon('spray',18)} ${t('轻按试喷','Spray')}</button></div>
@@ -351,11 +350,11 @@ function botanics(s){
 }
 function nextScent(s){
   const next=scents[(scents.indexOf(s)+1)%3];
-  return `<a class="next-scent" href="${gallery(next)}"><img alt="" loading="lazy" src="${media(next.scene[0])}"><div><span class="eyebrow">${t('下一站','Next landscape')}</span>${display(next)} ${arrow()}</div></a>`;
+  return `<a class="next-scent" href="${gallery(next)}"><img alt="" loading="lazy" src="${media(next.scene[0])}"><div><span class="eyebrow">${t('下一站','Next landscape')}</span>${display(next)}</div></a>`;
 }
 function dossier(){
   main.innerHTML=`<div class="dossier">
-    <div class="showcase">${stage(scent)}<a class="back" href="#/archive">${icon('left',16)} ${t('全部香气','Collection')}</a>
+    <div class="showcase">${stage(scent)}<a class="back" href="#/archive">${t('全部香气','Collection')}</a>
     <div class="stage-selector">${clock(index,'goto')}</div></div>
     <section class="dossier-copy">${productInfo(scent)}</section>
   </div><div class="dossier-related">${botanics(scent)}${nextScent(scent)}</div>`;
@@ -435,15 +434,15 @@ function quizContent(){
       <p>${t('你选了','You chose ')}${why}${t('。','. ')}${pair(s.description)}</p>
       <div class="formula">${noteNames(s).join('　/　')}</div>
       <div class="actions">${link(gallery(s),t('探索这支香气','Explore the fragrance'),'ink-btn')}${heart(s)}</div>
-      <div class="dossier-links"><button data-repeat>${icon('spin',16)} ${t('重新选香','Start again')}</button><button data-print="${s.id}">${icon('card',17)} ${t('保存风景卡','Save a postcard')}</button></div></div></section>`;
+      <div class="dossier-links"><button data-repeat>${t('重新选香','Start again')}</button><button data-print="${s.id}">${icon('card',17)} ${t('保存风景卡','Save a postcard')}</button></div></div></section>`;
   }
   return `<section class="quiz">
     <div class="quiz-head">
     <div class="eyebrow">Scent finder　/　0${q+1} — 03</div>
     <h1>${questions[q]}</h1></div>
-    <div class="choices">${answers[q].map((txt,i)=>`<button data-answer="${order[q][i]}" class="choice" style="--i:${i}">${q===1?texture(scents[order[q][i]],i===1?0:1):`<img src="${media(images[q][i])}" draggable="false" alt="">`}<span class="choice-name">${txt} ${icon('diag',19)}</span></button>`).join('')}</div>
+    <div class="choices">${answers[q].map((txt,i)=>`<button data-answer="${order[q][i]}" class="choice" style="--i:${i}">${q===1?texture(scents[order[q][i]],i===1?0:1):`<img src="${media(images[q][i])}" draggable="false" alt="">`}<span class="choice-name">${txt}</span></button>`).join('')}</div>
     <div class="steps">
-      ${q?`<button data-rewind>${icon('left',17)} ${t('上一步','Back')}</button>`:'<span></span>'}
+      ${q?`<button data-rewind>${t('上一步','Back')}</button>`:'<span></span>'}
       <div>${[0,1,2].map(i=>`<i class="${q>=i?'done':''}"></i>`).join('')}</div>
       ${q?`<button data-repeat>${t('重选','Start again')}</button>`:`<a href="#/archive">${t('看全部','All scents')}</a>`}
     </div></section>`;
@@ -546,7 +545,7 @@ async function printCard(s){
     const {url}=await window.makePostcard({image:img,id:s.id,index:scents.indexOf(s),time:s.time,cn:s.cn,en:s.en,notes:noteNames(s),poem:pair(s.poem),english:en});
     if(!sheet.open||id!==version){URL.revokeObjectURL(url);return}
     cardURL=url;
-    view.innerHTML=`<img src="${url}" alt="${name(s)} ${s.time}"><a href="${url}" download="Scent-Atlas-${s.time.replace(':','')}.png" class="ink-btn">${icon('download',18)}${t('保存风景卡','Save postcard')}　PNG</a>`;
+    view.innerHTML=`<img src="${url}" alt="${name(s)} ${s.time}"><a href="${url}" download="Scent-Atlas-${s.time.replace(':','')}.png" class="ink-btn">${t('保存风景卡','Save postcard')}　PNG</a>`;
   }catch(error){
     if(id!==version)return;
     view.innerHTML=`<img class="packshot" src="${media(s.id+'Hero')}" alt="${name(s)}"><a class="ink-btn" download="Scent-Atlas-${s.id}.webp" href="${media(s.id+'Hero')}">${t('保存风景原图','Save landscape image')}</a>`;

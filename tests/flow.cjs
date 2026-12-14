@@ -92,6 +92,9 @@ async function exercise(browser, width, height, fallback = false) {
     await click('#sheet[open] ' + selector);
   }
   async function audit(label) {
+    const arrowIcons = 'svg[viewBox="0 0 36 14"], .ic-diag, .ic-up, .ic-down, .ic-left, .ic-right, .ic-spin, .ic-download';
+    assert.equal(await $(arrowIcons).count(), 0, label + ' unexpected directional graphic');
+    assert.doesNotMatch(await page.locator('body').innerText(), /[\u2190-\u21ff\u2794\u2798-\u27be\u27f0-\u27ff\u2900-\u297f‹›«»◀▶▲▼]/u, label + ' arrow character');
     await page.evaluate(() => document.fonts.ready.then(() => true));
     const stats = await page.evaluate(async () => {
       // Probe lazy photographs without altering browser loading hints or scroll position.
@@ -324,6 +327,7 @@ async function exercise(browser, width, height, fallback = false) {
       await go('#/','.cover');
       await active('[data-select="0"]');
       await audit('home');
+      assert.deepEqual(await $('.controls [data-step]').allTextContents(), ['上一支', '下一支']);
       await shot('home', 1200);
       for (const i of [1,2,0]) {
         await click('.cover [data-select="' + i + '"]');
@@ -483,6 +487,7 @@ async function exercise(browser, width, height, fallback = false) {
       await openNav('#/');
       await visible('.cover');
       await audit('english-home');
+      assert.deepEqual(await $('.controls [data-step]').allTextContents(), ['Prev', 'Next']);
       await utility('[data-lang]');
       await visible('html[lang^="zh"] .cover');
     });
