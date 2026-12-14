@@ -1,29 +1,83 @@
-# SCENT ATLAS · 气味地形
+# SCENT ATLAS 气味地形
 
-Luxury fragrance concept site, featuring a GSAP 3.15 / ScrollTrigger scroll narrative: suspended drop → forest → three scent notes → bottle reveal.
+风景香水 · 第二版 · 2026 年 12 月
 
-The three notes now have distinct forest, moss-valley, and amber-cedar scenes. A single-pass WebGL compositor provides noise-dissolve transitions, moving fog, pointer-driven light/parallax, rain, and floating particles. A keyboard-accessible mist control changes atmospheric density. DOM photographs remain a fallback when WebGL is unavailable. GPU work pauses offscreen and in hidden tabs; render resolution is capped. All images are WebP.
+这是可直接部署的静态网站。三支香水共用一套交互瓶身，各有独立的场景、瓶签、文字、香调和风景卡。所有图像、字体和渲染代码都随站点交付。
 
-The final product chapter is a full-bleed forest clearing with an independent transparent bottle, wet rock foreground, and larger integrated typography. A capped transparent WebGL pass opens the mist with scroll, clears it near the pointer, and draws perspective-flattened rainwater rings at the bottle base. Work pauses offscreen and in hidden tabs. The tall mobile composition flows without pinning; reduced motion shows the finished composition directly, and unavailable WebGL uses static CSS atmosphere. No rectangular photograph shrinks into the product.
+## 最快体验
 
-Run `node validate.mjs` for asset/link checks and `node test-clearing.cjs` for the real-browser regression suite (bundled Playwright and local Edge; `PLAYWRIGHT_MODULE` can override the package path). The test suite expects `node serve.mjs` to be running. Browser QA screenshots are written to the ignored `output/` directory. Image masters and platform account configuration are not included in this repository.
+打开交付目录中的 `SCENT-ATLAS.html`。建议使用新版 Edge、Chrome 或 Safari。直接双击这个文件即可离线使用。部署目录的 `dist/index.html` 请通过 HTTP 访问，避免本地文件的跨源限制影响玻璃纹理和卡片导出。
 
-Run locally with `node serve.mjs`, then open http://127.0.0.1:4177.
+1. 在首屏切换 04:17、06:32、19:08。电脑可使用左右方向键，手机可左右轻扫。把鼠标移到瓶签上，可以放大观察玻璃和纸纹。
+2. 向下滚动，或选择导航中的「气味旅程」。切换前调、中调、后调，轻触香材名查看细节。点左下角的水滴切换雾层，移动指针或手指拨开雾气。
+3. 打开香水详情，拖动瓶身或使用方向键旋转。右侧工具依次用于转动、放大、复位。轻触瓶身或「轻按试喷」三次，依次显出三层香调。使用下方时刻切换香水。
+4. 在「香气档案」里切换影像与对照视图。点心形收藏，在详情中将两支以上香水加入试香清单，就可以按前、中、后调对比。
+5. 「寻香指南」根据风景、气味偏好和心情推荐香气。出现次数最多的方向优先，三个答案各不相同时以第二题的气味选择为准。可以返回、重新选择、查看结果和下载风景卡。
+6. 通过详情或推荐结果打开「风景卡」，保存 1200 × 1600 像素的 PNG。切换网站语言可导出对应语言的版本。
 
-Authored static site is in `dist/`. No build step or runtime dependencies. GSAP distribution files are vendored under `dist/vendor/`; retain their license headers. AI-generated imagery is under `dist/assets/`.
+## 网站入口
 
-The brand, product and scent archives are creative concepts, not available goods. Product dialogs disclose this; no checkout or personal data collection is implemented.
+| 内容 | 路径 |
+| --- | --- |
+| 首页 | `#/` |
+| 三个时刻 | `#/home/rain`、`#/home/coast`、`#/home/sand` |
+| 气味旅程 | `#/journey/rain`、`#/journey/coast`、`#/journey/sand` |
+| 香气档案 | `#/archive` |
+| 独立详情 | `#/scent/rain`、`#/scent/coast`、`#/scent/sand` |
+| 寻香指南 | `#/finder` |
+| 品牌故事 | `#/about` |
 
-Reduced-motion preferences switch pinned sequences to readable static chapters. Native dialog supports Escape, focus trapping, and focus restoration. Breakpoint changes reinitialize animation context.
+所有路径都使用地址栏片段，静态服务器无需额外配置路由重写。保留旧链接 `#top`、`#story`、`#bottle`、`#collection` 的兼容跳转。
 
-## EdgeOne Pages migration
+## 本地开发与交付
 
-- Branch: `codex/edgeone-migration`
-- Framework: Other; root directory: repository root
-- Install: `npm ci --no-audit --no-fund`
-- Build: `npm run build:edgeone`; output: `dist`; Node: `22.11.0`
-- No environment variables, API service, COS bucket or CORS rules are required.
-- `dist/` is the tracked, authored website, not disposable build output. Build validates existing assets without transforming them.
-- All 15 published site files match Vercel deployment `dpl_8n671XdJFmdiCgZJvxW7cM4byTys` byte for byte.
-- Retain vendored GSAP license headers. Update release-manifest.json intentionally when changing site files.
-- Browser tests require locally installed Playwright and Edge. Set PLAYWRIGHT_MODULE to your Playwright package path.
+使用 Node.js 22 或更新版本，在项目根目录运行以下命令。站点、验证脚本和本地预览均无运行时包依赖。
+
+```sh
+node validate.mjs
+node serve.mjs
+```
+
+默认预览地址为 [本地预览](http://127.0.0.1:4177)。如该端口被占用，运行 `node serve.mjs 4180` 选择其他端口。
+
+- `dist/` 是直接维护的发布源码。修改文件后重新运行 `node validate.mjs` 校验。
+- `node offline.cjs` 在根目录重新生成可双击运行的单文件版本。制作时收录本地图片、字体、字体许可及脚本。
+- `node validate.mjs --release` 将交付的静态文件与 `release-manifest.json` 中记录的 SHA-256 比对，仅供核对这次交付。后续修改请使用常规校验命令。
+- `npm test` 与 `npm run build:edgeone` 分别调用同一个无依赖校验脚本。
+- `tests/flow.cjs` 使用 Playwright 及独立浏览器配置，覆盖桌面、触屏、WebGL 与 Canvas 2D 降级。需要可通过 Node 解析的 Playwright 模块及 Chromium 系浏览器。可用环境变量 `PLAYWRIGHT_MODULE` 和 `EDGE_PATH` 指定本机位置。启动本地服务器后，在新终端运行下方命令。
+
+```sh
+node tests/flow.cjs http://127.0.0.1:4177/ qa
+```
+
+## 部署
+
+- 直接上传模式使用 `SCENT-ATLAS-EdgeOne.zip` 或 `dist/` 中的全部内容，入口 `index.html` 位于站点根目录。
+- 仓库模式使用本项目根目录，沿用原项目的 `edgeone.json`，输出目录为 `dist`。
+- 正式站点为 [scent.szydym.com](https://scent.szydym.com/)。EdgeOne Pages 使用本仓库的 `codex/edgeone-migration` 分支，部署前请先在本地完成测试。
+
+## 维护地图
+
+| 位置 | 用途 |
+| --- | --- |
+| `dist/content.js` | 两种语言的香气设定、香材和场景顺序 |
+| `dist/main.js` | 页面、历史位置、手势、寻香规则、收藏和试香清单 |
+| `dist/style.css` | 排版、响应式布局、影像转场和减动模式 |
+| `dist/atelier.js` | 瓶身几何、玻璃着色、液面、拖转惯性、喷雾与 Canvas 2D 兼容渲染 |
+| `dist/weather.js` | 雾气、浪花微光和细沙，页面隐藏或离屏时暂停 |
+| `dist/postcard.js` | 本地合成与导出风景卡 |
+| `dist/assets/` | 17 张本地 WebP 素材，含原版森林、苔藓、雪松、清晨林间空地、水滴与瓶身抠图，以及本轮生成的风景、瓶身摄影风格图和九格香材图 |
+| `dist/fonts/` | Cormorant Garamond 500 正体与斜体，Fontsource 5.2.5。授权见同目录 LICENSE.txt。中文使用用户设备的宋体或衬线回退字体 |
+
+## 使用边界
+
+SCENT ATLAS 为实验香氛概念作品。试喷是视觉交互，试香清单是本地偏好记录。没有开启支付、下单、寄送、会员账户、广告追踪或跨设备同步。收藏、清单和语言使用当前浏览器的本地存储，禁用存储时仅本次浏览有效。移动单文件、切换浏览器或域名后，原收藏可能无法继续读取。
+
+在支持 WebGL 的浏览器中可以实时转动三维瓶身。无法使用 WebGL 时保留 Canvas 2D 版本。开启系统「减少动态效果」后，持续漂浮、转场与喷雾粒子会减弱或关闭，仍可主动转瓶、切换和查看香调。
+
+## 设计参考
+
+- [Ffern 的 Green Forest](https://ffern.co/product/winter-23-edp) 展示了独立香水档案如何承接季节故事。[SW19 的时刻系列](https://en.sw19official.com/category/parfum/121/) 启发了三个时刻的切换方式。
+- [BAUM 的选香流程](https://www.baumjapan.com/baum/special/fragrance-finder/qa.html) 展示了以感受引导选择的方法。本项目使用三道题，分配给三种风景。
+- [EIDOLON 的制作复盘](https://prasoonthapa.com/work/eidolon) 讨论了在不同页面间共用瓶身、折射环境及弱设备降级。[Studio Mirage 的花园案例](https://studiomirage.io/works/margiela) 把香材探索同数字留念结合。这里用项目自己的瓶身、程序和图像实现试喷与风景卡。
+

@@ -1,21 +1,47 @@
-import {readFileSync,existsSync} from 'node:fs';
-import {resolve} from 'node:path';
+import {readFileSync,readdirSync} from 'node:fs';
+import {join,resolve} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {Script,runInNewContext} from 'node:vm';
 import assert from 'node:assert/strict';
-const html=readFileSync('dist/index.html','utf8');
-const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);
-assert.equal(new Set(ids).size,ids.length,'Duplicate HTML IDs');
-for(const [,href] of html.matchAll(/\bhref="#([^"]+)"/g))assert(ids.includes(href),'Missing anchor '+href);
-const refs=[...html.matchAll(/(?:src|href)="([^"#][^"]*)"/g)].map(m=>m[1]).filter(v=>!v.includes('://'));
-for(const ref of refs)assert(existsSync(resolve('dist',ref)),'Missing asset '+ref);
-const images=['forest.webp','bottle.webp','droplet.webp','moss.webp','cedar.webp','bottle-cutout.webp','clearing.webp'];
-for(const path of images){const data=readFileSync('dist/assets/'+path);assert.equal(data.subarray(8,12).toString(),'WEBP','Invalid image '+path)}
+import {createHash} from 'node:crypto';
+const root=fileURLToPath(new URL('.',import.meta.url));
+const path=f=>resolve(root,'dist',f);
+const get=f=>readFileSync(path(f),'utf8');
+const inventory=dir=>readdirSync(path(dir),{withFileTypes:true}).flatMap(entry=>{
+ const name=dir?dir+'/'+entry.name:entry.name;
+ return entry.isDirectory()?inventory(name):[name];
+});
+const files=inventory('').sort();
+assert.equal(JSON.parse(readFileSync(join(root,'edgeone.json'))).outputDirectory,'dist');
+const html=get('index.html');
+const ids=[...html.matchAll(/ id="([^"]+)"/g)].map(x=>x[1]);
+assert.equal(new Set(ids).size,ids.length);
+for(const id of ['main','mast','colophon','sheet','toast'])assert(ids.includes(id));
 assert(html.includes('lang="zh-CN"'));
-assert(html.includes('aria-labelledby="dialog-title"'));
-const hosting=JSON.parse(readFileSync('edgeone.json','utf8'));
-assert.equal(hosting.outputDirectory,'dist');
-console.log(`Validated ${ids.length} unique IDs, ${refs.length} local references, ${images.length} WebP assets and EdgeOne output directory.`);
-
-const {createHash}=await import('node:crypto');
-const manifest=JSON.parse(readFileSync('release-manifest.json','utf8'));
-for(const file of manifest)assert.equal(createHash('sha1').update(readFileSync(file.path)).digest('hex'),file.sha1,'Release bytes differ: '+file.path);
-console.log('Verified '+manifest.length+' deployed files against the original live release.');
+assert(html.includes('aria-labelledby="sheet-name"'));
+const refs=[...html.matchAll(/(?:src|href)="([^"#]+)"/g),...get('style.css').matchAll(/url\('([^']+)'\)/g)].map(v=>v[1]);
+for(const ref of refs)assert(files.includes(ref),'Missing '+ref);
+for(const f of files){
+ const data=readFileSync(path(f));assert(data.length>40,f);
+ if(f.endsWith('.js')){new Script(get(f),{filename:f});assert(html.includes('src="'+f+'"'))}
+ if(f.endsWith('.woff2'))assert.equal(data.toString('ascii',0,4),'wOF2',f);
+ if(f.endsWith('.webp'))assert.equal(data.toString('ascii',8,12),'WEBP',f);
+ assert(!/\.env|\.git|\.edgeone|node_modules|\.pem$/.test(f),f);
+}
+const context={window:{}};
+runInNewContext(get('content.js'),context);
+const scents=context.window.SCENTS;
+assert.equal(scents.length,3);
+const assets=new Set(['botany','droplet','bottle-cutout','studio']);
+for(const [i,s] of scents.entries()){
+ assert.equal(s.time,['04:17','06:32','19:08'][i]);
+ assert.equal(s.id,['rain','coast','sand'][i]);
+ assert.equal(s.chapters.length,3);
+ for(const n of s.chapters){assert(n.cn&&n.en&&n.fact.every(Boolean)&&n.body.every(Boolean))}
+ for(const a of [s.id+'Hero',s.object,...s.scene])assets.add(a);
+}
+for(const asset of assets)assert(files.includes('assets/'+asset+'.webp'),'Missing '+asset);
+const hashes=Object.fromEntries(files.map(f=>[f,createHash('sha256').update(readFileSync(path(f))).digest('hex')]));
+if(process.argv.includes('--release'))assert.deepEqual(hashes,JSON.parse(readFileSync(join(root,'release-manifest.json'),'utf8')));
+if(process.argv.includes('--manifest'))console.log(JSON.stringify(hashes,null,2));
+else console.log('OK: '+files.length+' static files, '+assets.size+' images, 3 fragrances, 9 notes, 2 typefaces.');

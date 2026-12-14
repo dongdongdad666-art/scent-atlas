@@ -1,62 +1,30 @@
-[
-  {
-    "path": "dist/app.js",
-    "sha1": "4eb0c617854227cd03e4ea63c9c633a3f87cfe42"
-  },
-  {
-    "path": "dist/assets/bottle-cutout.webp",
-    "sha1": "7561592c08b8ebd93ab5c5a831c33a0fa46d9097"
-  },
-  {
-    "path": "dist/assets/bottle.webp",
-    "sha1": "a81e13749770f4319481495baddd1cc40adf7d5c"
-  },
-  {
-    "path": "dist/assets/cedar.webp",
-    "sha1": "729c573ec7f569f689de1e2fb5b06e911ba58e8d"
-  },
-  {
-    "path": "dist/assets/clearing.webp",
-    "sha1": "21b59988a94db56922e662ecb4c8f00b6c3d723e"
-  },
-  {
-    "path": "dist/assets/droplet.webp",
-    "sha1": "bd0d564016c9cea3b46dfd96340880469cf4126f"
-  },
-  {
-    "path": "dist/assets/forest.webp",
-    "sha1": "dbaeefbd56574814a39195053b123035af4c8bf9"
-  },
-  {
-    "path": "dist/assets/moss.webp",
-    "sha1": "01bf8aa3380d9fd07878902c599ab4c260e4bf0e"
-  },
-  {
-    "path": "dist/clearing.css",
-    "sha1": "36cc7bc6dff2b8c67c005b327aad3eeee156521a"
-  },
-  {
-    "path": "dist/index.html",
-    "sha1": "6f887e03fe19fb98c22c78b714ccde4bf74783bc"
-  },
-  {
-    "path": "dist/reveal.js",
-    "sha1": "6a611d95fa0c6ddc1dcdfb60bf8e8af460cb86e2"
-  },
-  {
-    "path": "dist/scene.js",
-    "sha1": "7b149ccf772274acb066815f13b9ee5a597138ea"
-  },
-  {
-    "path": "dist/style.css",
-    "sha1": "c68bae82a9c15cb844709e0ff8ea39536a21bf00"
-  },
-  {
-    "path": "dist/vendor/ScrollTrigger.min.js",
-    "sha1": "05ca5ad88cef2a729db515fa20dbe3ab939551de"
-  },
-  {
-    "path": "dist/vendor/gsap.min.js",
-    "sha1": "9396f256329cf554fef888293069705957f1b3e2"
-  }
-]
+{
+  "assets/botany.webp": "d5eeffdc047c90d323e3c9c086c683846f217ed8dff9713eee12bce3f3c8b4cb",
+  "assets/bottle-cutout.webp": "e8db11510faa0f3f6513854f66360a68015bc9ee67dc25998a2bc03ff6c91617",
+  "assets/cedar.webp": "4899ca9306fe83cef963e99c08b8ef693206f90cee2355de4093bcbe06a27e9c",
+  "assets/clearing.webp": "2db3bd81444eab66b5d9e46ae6877764ab0701db6517b291e2731e75f5dde488",
+  "assets/coast.webp": "56f74135d73ad8c17ba3ccbdcd8d89fdda96f84d5a7c481db1d4f99e1c587c45",
+  "assets/coastHero.webp": "6e83d1c2a9a1452ffa70eeb01b25c6920a1724707bcc1b755db0148b73bcae88",
+  "assets/droplet.webp": "bdc692d196866c123c0cb43e0dec56700b594fc5c4b039ab4f123f4044b94b27",
+  "assets/forest.webp": "8a15fd9162e6e389b6228b09061b719fdd3a03e6c306057d39f14284b8e3c67b",
+  "assets/iris.webp": "0f4aee31c85fe9485e50fbb557395dc6f3bc220c4129a27ff41e9a81a7baeccf",
+  "assets/moss.webp": "4ec727978f6819bcfab6cd0a1cb31b9987296e9ffa7bd2c72621b0a05d294807",
+  "assets/rainHero.webp": "5fd1cb17a851391b15d85221dcbf78290960684902fec3de2cd83951a2aaa349",
+  "assets/sage.webp": "f59c8ad720cee5a900c3c5ef72d0dc31756b7b02a48b37653e85a71a88507413",
+  "assets/sand.webp": "ff50008003f20e2104d2783249c7c2d8bb0ec836701fa2824c4a82ac69aa99ca",
+  "assets/sandHero.webp": "9ec0bda30ba5993a8a0d5d067f8b3331fdf54329ea6bc6d0b49560e26d1b9abc",
+  "assets/santal.webp": "3d5c483200ebabf068238e09a4317ccd8d8b554fd2d426b02da41d227a151a1e",
+  "assets/studio.webp": "9ebdf60d7b1604a815351401c5ae7acd72f9fdb63cc49f3c88052b9ac53c598c",
+  "assets/wood.webp": "cad435663a10c7fa7efb26e3c3bf666634d740e97be202df29b58f87dacbbde7",
+  "atelier.js": "2d0236f39e69476ac475fd2a0a9635063c77f8461d9433d65e12f53aec2dae71",
+  "content.js": "800538d8bf65d70035d00fe079ac650c349af6dd33eeaa8bfe73d7dd3015d869",
+  "fonts/LICENSE.txt": "18aabf190848725e2576eefb5c29ba06aac1029d02132252a7f312eac2e50cf3",
+  "fonts/garamond-italic.woff2": "66b937da1d31b12fa88c8ca30027b668961bc40421451700fc182f745a3f7a6e",
+  "fonts/garamond.woff2": "991c8aba7707066e8d0f351d53a4eedee3b5f00d1db335d9a2ee39903b4b0c8c",
+  "index.html": "9ec6da4dca6fe0d38587ec252227c621e48f8c9f0d0a987f0d40790a67bd6883",
+  "main.js": "d1a9d8a364162dcc232e03ccd49567126a7090eb0c243e43ef10e2878b6a7ef5",
+  "mark.svg": "3036b22adf964ad4ca395430d64ef4849107b465ca8e1d3efc79ca16bb221a00",
+  "postcard.js": "55be681768aa2745d4a9ffa7231d64637066057f51c0ac9904cab687f08d97d4",
+  "style.css": "ddafd9ae064338f3936e2766350f3419e97ea79374e1d28c3d78715577036796",
+  "weather.js": "70117f078200cbd40081cd1b67706f7b75d9ffb1154f71831523dd42f3bb96cd"
+}

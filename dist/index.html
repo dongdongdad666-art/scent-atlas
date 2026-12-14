@@ -1,58 +1,28 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#142720">
-  <meta name="description" content="气味地形 SCENT ATLAS。穿过雨后的森林，把一片风景留在身上。探索雨后 04:17，佛手柑、苔藓与雪松的气味旅程。">
-  <title>气味地形 SCENT ATLAS — 雨后 04:17</title>
-  <link rel="stylesheet" href="style.css"><link rel="stylesheet" href="clearing.css">
-  <script defer src="vendor/gsap.min.js"></script><script defer src="vendor/ScrollTrigger.min.js"></script><script defer src="scene.js"></script><script defer src="reveal.js"></script><script defer src="app.js"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0e1c17">
+  <title>SCENT ATLAS 气味地形 · 风景香水</title>
+  <meta name="description" content="把一片风景，留在身上。探索雨后 04:17、潮汐 06:32 与余温 19:08 的香气、原料与时间。">
+  <link rel="icon" href="mark.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/garamond.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="weather.js"></script>
+  <script defer src="atelier.js"></script>
+  <script defer src="postcard.js"></script>
+  <script defer src="content.js"></script>
+  <script defer src="main.js"></script>
 </head>
-<body class="no-motion">
-<a class="skip-link" href="#story">跳至气味故事</a>
-<header class="site-header"><a class="wordmark" href="#top" aria-label="气味地形 首页">SCENT ATLAS<span>气 味 地 形</span></a><nav aria-label="主导航"><a href="#story">气味旅程</a><a href="#collection">香气档案</a><a class="nav-end" href="#bottle">探索 04:17 <span aria-hidden="true">↗</span></a></nav></header>
-<main>
-  <section class="hero" id="top" aria-labelledby="hero-title">
-    <img class="hero-forest" src="assets/forest.webp" alt="雨后，薄雾穿过深绿色雪松森林" fetchpriority="high" width="1536" height="1024">
-    <div class="hero-shade"></div><div class="hero-drop"><img src="assets/droplet.webp" alt="悬在空中的一滴香气" width="1254" height="1254"></div>
-    <div class="hero-copy"><p class="edition">EAU DE PAYSAGE · 风景香水</p><h1 id="hero-title"><span>Somewhere,</span><em>after the rain.</em></h1><p class="hero-chinese">有些地方，闭上眼睛才能抵达。</p></div>
-    <div class="hero-bottom"><div><span class="small">气味档案 01</span><p>雨后 <span class="serif">04:17</span></p></div><a class="journey-link" href="#story"><span class="vertical-line"></span>进入这片风景 <span aria-hidden="true">↓</span></a><span class="hero-notes">佛手柑 / 苔藓 / 雪松</span></div>
-  </section>
-  <section class="manifesto" id="story" aria-labelledby="manifesto-title">
-    <p class="section-kicker">THE LANDSCAPE WITHIN</p><h2 id="manifesto-title">气味没有形状。<br>记忆，却有地形。</h2><p class="manifesto-body">一场刚刚停下的雨。一条还没走完的林间小径。<br>我们把那些无法带走的地方，留在香气里。</p><div class="manifesto-rule"></div><p class="small">向下，走进雨后 04:17。</p>
-  </section>
-  <section class="scent-journey" aria-label="前调、中调、后调的森林之旅">
-    <div class="journey-stage">
-      <div class="landscape"><img src="assets/forest.webp" alt="层层薄雾中的森林深处" width="1536" height="1024" loading="lazy"><img class="scene-moss" src="assets/moss.webp" alt="露珠与蕨叶之间，苔藓像微缩山谷一样延伸" width="1536" height="1024" loading="lazy"><img class="scene-cedar" src="assets/cedar.webp" alt="金色光束穿过高大的雪松" width="1536" height="1024" loading="lazy"></div>
-      <canvas class="scent-canvas" aria-hidden="true"></canvas>
-      <div class="scent-word" aria-hidden="true"><span>清冽</span><span>深入</span><span>余温</span></div>
-      <div class="journey-tint"></div><div class="journey-vignette"></div>
-      <div class="journey-heading"><span>RAIN STUDY</span><span>04:17</span></div>
-      <div class="chapter chapter-one" id="note-top"><span class="chapter-index">01 — TOP NOTE</span><h2>雨，刚停。<em>The awakening.</em></h2><p>佛手柑划开清晨的薄雾。<br>第一口呼吸，清亮而微凉。</p><span class="ingredient">佛手柑 · 清冽柑橘</span></div>
-      <div class="chapter chapter-two" id="note-heart"><span class="chapter-index">02 — HEART NOTE</span><h2>再往深处。<em>Into the green.</em></h2><p>脚步放轻，靠近湿润的苔藓。<br>绿色的气息，慢慢漫过皮肤。</p><span class="ingredient">苔藓 · 湿润绿意</span></div>
-      <div class="chapter chapter-three" id="note-base"><span class="chapter-index">03 — BASE NOTE</span><h2>让时间停留。<em>What remains.</em></h2><p>雾散以后，雪松留下温度。<br>像走远了，衣角仍带着森林。</p><span class="ingredient">雪松 · 温暖木质</span></div>
-      <div class="chapter-track" aria-label="气味章节"><a href="#note-top" class="active" data-chapter="0"><span>01</span>前调</a><a href="#note-heart" data-chapter="1"><span>02</span>中调</a><a href="#note-base" data-chapter="2"><span>03</span>后调</a><div class="track-line"><i></i></div></div>
-      <div class="landscape-caption">一片森林，三次呼吸。</div><button class="mist-control" aria-pressed="false"><span class="mist-control-label">拨开薄雾</span><small>移动指尖，光随你而行</small></button>
-    </div>
-  </section>
-  <section class="bottle-reveal" id="bottle" aria-labelledby="bottle-title">
-    <div class="bottle-stage">
-      <div class="clearing-scene">
-        <img class="clearing-backdrop" src="assets/clearing.webp" alt="" width="1672" height="941" loading="lazy">
-        <div class="clearing-shade" aria-hidden="true"></div>
-        <div class="bottle-image"><img src="assets/bottle-cutout.webp" alt="SCENT ATLAS 雨后 04:17，立于雨后森林湿岩上的透明玻璃香水瓶" width="1024" height="1536" loading="lazy"></div>
-        <div class="clearing-mist" aria-hidden="true"></div>
-        <canvas class="reveal-canvas" aria-hidden="true"></canvas>
-      </div>
-      <div class="bottle-intro"><p>你刚刚经过的风景，</p><h2>原来，一直在这里。</h2></div>
-      <div class="product-copy"><p class="product-english">A forest, held close.</p><h2 id="bottle-title">雨后 <span>04:17</span></h2><p class="product-statement">把一片森林，留在身上。</p><p class="product-description">清冽柑橘与湿润苔藓相遇，<br>在温暖的雪松中慢慢沉静。</p><dl class="product-notes"><div><dt>前调</dt><dd>佛手柑</dd></div><div><dt>中调</dt><dd>苔藓</dd></div><div><dt>后调</dt><dd>雪松</dd></div></dl><button class="dark-button" id="discover-button">探索这支香气 <span aria-hidden="true">↗</span></button></div>
-    </div>
-  </section>
-  <section class="collection" id="collection" aria-labelledby="collection-title">
-    <div class="collection-title"><p class="section-kicker">THE SCENT ARCHIVE</p><h2 id="collection-title">下一站，凭气味抵达。</h2><p>每一种香气，都是另一种身临其境。</p></div>
-    <div class="archive-list"><button class="archive-item selected" data-scent="rain"><span class="archive-number">01</span><span class="archive-name">雨后 <em>04:17</em><small>AFTER THE RAIN</small></span><span class="archive-notes">佛手柑 / 苔藓 / 雪松</span><span class="archive-status">探索香气 ↗</span></button><button class="archive-item" data-scent="coast"><span class="archive-number">02</span><span class="archive-name">潮汐 <em>06:32</em><small>WHERE THE SEA BEGINS</small></span><span class="archive-notes">海盐 / 鼠尾草 / 浮木</span><span class="archive-status">预览灵感 ↗</span></button><button class="archive-item" data-scent="sand"><span class="archive-number">03</span><span class="archive-name">余温 <em>19:08</em><small>THE LAST LIGHT</small></span><span class="archive-notes">粉红胡椒 / 鸢尾 / 檀香</span><span class="archive-status">预览灵感 ↗</span></button></div>
-  </section>
-  <footer><p>随身携带，<em>一处远方。</em></p><div class="footer-bottom"><a class="wordmark" href="#top">SCENT ATLAS<span>气 味 地 形</span></a><span>气味是另一种抵达。</span><a href="#top">回到起点 ↑</a></div><small class="concept-note">SCENT ATLAS · 实验香氛概念作品</small></footer>
-</main>
-<dialog id="scent-dialog" aria-labelledby="dialog-title"><button class="dialog-close" aria-label="关闭香气详情">×</button><div class="dialog-image"><img src="assets/bottle.webp" alt="雨后 04:17 香水瓶" width="1024" height="1536"></div><div class="dialog-content"><p class="section-kicker" id="dialog-eyebrow">SCENT ARCHIVE / 01</p><h2 id="dialog-title">雨后 04:17</h2><p id="dialog-description"></p><dl id="dialog-notes"></dl><p class="availability" id="dialog-availability"></p><button class="dark-button dialog-return">返回气味旅程 <span aria-hidden="true">↗</span></button></div></dialog>
-</body></html>
+<body>
+  <a class="skip" href="#main">跳过导航</a>
+  <header id="mast"></header>
+  <main id="main" tabindex="-1">
+    <noscript>请开启 JavaScript 以探索气味地形。 Please enable JavaScript to explore Scent Atlas.</noscript>
+  </main>
+  <footer id="colophon"></footer>
+  <dialog id="sheet" aria-labelledby="sheet-name"></dialog>
+  <div id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

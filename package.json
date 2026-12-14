@@ -1,11 +1,13 @@
 {
   "name": "scent-atlas",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
   "scripts": {
-    "build:edgeone": "node validate.mjs",
     "test": "node validate.mjs",
-    "start": "node serve.mjs"
+    "build:edgeone": "node validate.mjs",
+    "test:release": "node validate.mjs --release",
+    "start": "node serve.mjs",
+    "offline": "node offline.cjs"
   },
   "engines": {
     "node": ">=22"
