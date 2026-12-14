@@ -358,29 +358,29 @@ async function exercise(browser, width, height, fallback = false) {
     });
     await group('droplet', async () => {
       const drop = $('.overture .drop');
-      const scrollIntro = fraction => page.evaluate(f => {
-        const intro = document.querySelector('.overture');
-        window.scrollTo({top:intro.offsetTop - innerHeight + intro.offsetHeight*f, behavior:'instant'});
-      }, fraction);
+      const sample = async fraction => {
+        await page.evaluate(f => {
+          const intro = document.querySelector('.overture');
+          window.scrollTo({top:intro.offsetTop + (f-1)*innerHeight, behavior:'instant'});
+        }, fraction);
+        await wait(170);
+        return drop.evaluate(img => {
+          const box = img.getBoundingClientRect();
+          return {y:box.top+box.height/2,alpha:+getComputedStyle(img).opacity};
+        });
+      };
       await drop.evaluate(img=>img.decode());
-      await scrollIntro(.28);
-      await wait(150);
-      assert.equal(await drop.evaluate(img=>getComputedStyle(img).opacity), '0');
-      await scrollIntro(.9);
-      await page.waitForFunction(()=>document.querySelector('.drop').getAnimations().length>0);
-      const progress = await drop.evaluate(async img=>{
-        const motion = img.getAnimations()[0];
-        const start = img.getBoundingClientRect().top;
-        await motion.finished;
-        return (img.getBoundingClientRect().top-start)/img.offsetHeight;
-      });
-      check(progress>.3,'Expected visible downward travel');
+      assert.equal((await sample(.24)).alpha,0);
+      const first = await sample(.78);
+      check(first.alpha>.9,'Missing droplet after entry');
       await audit('droplet');
       await shot('droplet');
-      await scrollIntro(.78);
-      await scrollIntro(.95);
-      await wait(160);
-      assert.equal(await drop.evaluate(img=>img.getAnimations().length),0);
+      const middle = await sample(1.04), lower = await sample(1.32);
+      check(middle.y>first.y+20 && lower.y>middle.y+20 && lower.alpha>.6,'Drop must descend in the viewport');
+      const reverse = await sample(1.04);
+      check(Math.abs(reverse.y-middle.y)<2,'Drop should reverse with scrolling');
+      const exit = await $('.overture').evaluate(el=>el.offsetHeight/innerHeight+.5);
+      assert.equal((await sample(exit)).alpha,0);
       await toTop();
       assert.equal(await drop.evaluate(img=>getComputedStyle(img).opacity),'0');
     });

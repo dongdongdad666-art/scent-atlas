@@ -214,39 +214,27 @@ function home(){
     if(b.hasAttribute('data-detail'))showNote(scent,+b.dataset.detail);
   });
   const introSection=$('.overture'), drop=$('.drop',introSection), plates=$('.cover-plates');
-  let lastY, waitingForDrop=false;
-  function releaseDrop(){
-    if(!drop.naturalWidth)return;
-    waitingForDrop=false;
-    drop.classList.add('revealed');
-    if(!reduce.matches)drop.classList.add('falling');
-  }
-  on(drop,'load',()=>{if(waitingForDrop)releaseDrop()});
-  on(drop,'animationend',()=>drop.classList.remove('falling'));
-  function updateDrop(scrolled){
-    const r=introSection.getBoundingClientRect(), y=scrollY;
-    // Wait for enough of the composition to be visible, even in a short landscape viewport.
-    const inFrame=innerHeight-r.top>=Math.min(r.height*.67,innerHeight*.74);
-    if(y<=0||r.top>=innerHeight-1){
-      waitingForDrop=false;
-      drop.classList.remove('revealed','falling');
-    }else if(inFrame&&!drop.classList.contains('revealed')){
-      if(lastY===undefined||r.bottom<=0){
-        // A restored page position or a direct chapter link isn't a new downward pass.
-        waitingForDrop=false;
-        drop.classList.add('revealed');
-      }else if(scrolled&&y>lastY){
-        waitingForDrop=true;
-        releaseDrop();
-      }
-    }else if(!inFrame){
-      waitingForDrop=false;
+  function updateDrop(view){
+    const {top,height}=introSection.getBoundingClientRect();
+    if(reduce.matches){
+      drop.style.opacity=top+height>0&&view-top>=Math.min(height*.67,view*.74)?'1':'0';
+      return;
     }
-    // A mobile toolbar resize can arrive before the pending scroll frame.
-    if(scrolled||lastY===undefined||y<=0)lastY=y;
+    // Map the scroll distance to a downward path in viewport space. Subtract
+    // the section's own motion so the page cannot carry the drop back up.
+    const p=(view*.64-top)/height;
+    if(p<=0||p>=1){
+      if(drop.style.opacity!=='0')drop.style.opacity='0';
+      return;
+    }
+    const screenY=view*(.37+.38*p+.19*p*p);
+    const fade=Math.min(1,p/.17,(1-p)/.22);
+    drop.style.transform='translate3d(0,calc('+(screenY-top)+'px - 50%),0)';
+    drop.style.opacity=fade*fade*(3-2*fade);
   }
-  function scrollEffect(scrolled=false){
-    updateDrop(scrolled);
+  function scrollEffect(){
+    // The travel panel measures 100svh and stays stable as mobile toolbars move.
+    updateDrop(Math.min(innerHeight,travel.offsetHeight));
     const rect=story.getBoundingClientRect(), progress=Math.max(0,Math.min(1,-rect.top/Math.max(1,story.offsetHeight-travel.offsetHeight)));
     const now=progress<.32?0:progress<.67?1:2;
     if(ch!==now){
@@ -273,8 +261,8 @@ function home(){
     }
   },{rootMargin:'320px'});
   io.observe(discovery);
-  on(window,'scroll',()=>{cancelAnimationFrame(rest);rest=requestAnimationFrame(()=>scrollEffect(true))},{passive:true});
-  on(window,'resize',()=>scrollEffect());
+  on(window,'scroll',()=>{cancelAnimationFrame(rest);rest=requestAnimationFrame(scrollEffect)},{passive:true});
+  on(window,'resize',scrollEffect);
   cleanups.push(()=>{cancelAnimationFrame(rest);io.disconnect()});
 }
 
