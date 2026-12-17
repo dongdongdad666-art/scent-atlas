@@ -96,6 +96,11 @@ function invite(){
   return `<section class="invite"><img src="${media('moss')}" alt="" loading="lazy">
     <div><h2>${t('此刻，你想去哪里？','Where would you go?')}</h2>${link('#/finder',t('寻找我的香气','Find my scent'))}</div></section>`;
 }
+function filmLink(){
+  return `<a class="film-link" data-film href="#/film" aria-label="${t('观看影片《一天，三处风景》，45 秒，无声','Watch One Day, Three Landscapes, a silent 45-second film')}">
+    ${t('观看影片','Watch film')}<span aria-hidden="true">00:45</span>
+  </a>`;
+}
 function intro(s){
   return `<div class="cover-text">
     <div class="signature"><span>${t(s.cn+' '+s.time,s.time)}</span><b></b>${pair(s.family)}</div>
@@ -104,6 +109,7 @@ function intro(s){
     <div class="cover-links">
       <a class="cover-link" href="${gallery(s)}" aria-label="${t('探索香水','View fragrance')} · ${name(s)} ${s.time}">${t('探索香水','View fragrance')}</a>
       <button type="button" class="quick-journey" data-story>${t('进入三调','Explore notes')}</button>
+      ${filmLink()}
     </div>
   </div>`;
 }
@@ -497,7 +503,8 @@ function about(){
     <img src="${media('forest')}" alt=""><canvas class="air" aria-hidden="true"></canvas>
     <div>
     <h1>${t('气味是另一种抵达。','Another way to arrive.')}</h1>
-    <i>${t('An atlas of places, kept in scent.','气味地形')}</i></div>
+    <i>${t('An atlas of places, kept in scent.','气味地形')}</i>
+    ${filmLink()}</div>
   </section>
   <section class="essay">
     <div><h2>${t('记住一处地方','To remember a place')}</h2>
@@ -585,7 +592,93 @@ function finder(){
   });
 }
 
+let releaseFilm;
+function showFilm(direct=false){
+  const title=t('一天，三处风景','One Day, Three Landscapes');
+  const compact=matchMedia('(max-width: 760px)').matches||navigator.connection?.saveData;
+  const source=window.ATLAS_FILM||'assets/atlas-film-'+(compact?'540':'1080')+'.mp4';
+  openSheet('cinema',`<h2 id="sheet-name">${title}</h2>
+    <div class="film-player">
+      <video muted playsinline preload="none" poster="${media('atlas-film')}" aria-label="${title} · ${t('无声影片','Silent film')}" aria-describedby="film-scene"></video>
+      <p id="film-scene" hidden>${t('叶尖的水珠落下，林间涟漪接上晨浪。海岸线化为沙脊，落日变成包装上的金点。雨后、潮汐、余温三支香水并列出现。','A droplet falls. Ripples give way to a wave, the shoreline becomes a dune, and the sun turns into a gold point on the packaging. All three fragrances appear together.')}</p>
+      <p class="film-status" role="status"></p>
+      <div class="film-controls">
+        <button data-play>${t('播放','Play')}</button><span class="film-time">00:00</span>
+        <input type="range" step="0.1" min="0" max="45" value="0" aria-label="${t('影片进度','Seek')}">
+        <span>00:45</span>${btn('data-full','expand',t('全屏','Full screen'),'film-full')}
+      </div>
+    </div>`);
+  const player=$('.film-player',sheet),video=$('video',player),play=$('[data-play]',player);
+  const seek=$('input',player),status=$('.film-status',player),full=$('[data-full]',player);
+  const controller=new AbortController(), opts={signal:controller.signal};
+  const clockText=n=>'00:'+String(Math.floor(n)).padStart(2,'0');
+  const syncTime=()=>{
+    const pos=video.ended?45:video.currentTime;
+    seek.value=pos;
+    seek.style.setProperty('--played',pos/45*100+'%');
+    seek.setAttribute('aria-valuetext',clockText(pos)+' / 00:45');
+    $('.film-time',player).textContent=clockText(pos);
+  };
+  const syncPlay=()=>{
+    play.textContent=video.error?t('重试','Retry'):video.ended?t('重播','Replay'):video.paused?t('播放','Play'):t('暂停','Pause');
+    if(video.paused&&!video.error)status.textContent='';
+    syncTime();
+  };
+  function start(){
+    if(video.error||!video.hasAttribute('src'))video.src=source;
+    if(video.ended)video.currentTime=0;
+    video.play().catch(()=>{
+      if(controller.signal.aborted)return;
+      syncPlay();
+      if(video.error)status.textContent=t('影片暂时无法加载','Film unavailable');
+    });
+  }
+  const toggle=()=>video.paused||video.error?start():video.pause();
+  video.muted=true;
+  video.addEventListener('click',toggle);
+  play.addEventListener('click',toggle);
+  seek.addEventListener('input',()=>{
+    if(!video.hasAttribute('src'))video.src=source;
+    video.currentTime=Number(seek.value);
+    syncTime();
+  });
+  for(const event of ['play','pause','ended','error'])video.addEventListener(event,syncPlay);
+  video.addEventListener('error',()=>{status.textContent=t('影片暂时无法加载','Film unavailable')},opts);
+  video.addEventListener('waiting',()=>{status.textContent=t('加载中…','Loading…')});
+  video.addEventListener('playing',()=>{status.textContent=''});
+  video.addEventListener('timeupdate',syncTime);
+  full.hidden=!(document.fullscreenEnabled&&player.requestFullscreen||video.webkitEnterFullscreen);
+  full.addEventListener('click',async()=>{
+    try{
+      if(document.fullscreenElement===player)await document.exitFullscreen();
+      else if(document.fullscreenEnabled&&player.requestFullscreen)await player.requestFullscreen();
+      else video.webkitEnterFullscreen();
+    }catch{full.hidden=true}
+  });
+  document.addEventListener('fullscreenchange',()=>{
+    const active=document.fullscreenElement===player;
+    const label=active?t('退出全屏','Exit full screen'):t('全屏','Full screen');
+    full.innerHTML=icon(active?'collapse':'expand');
+    full.setAttribute('aria-label',label);full.title=label;
+  },opts);
+  sheet.addEventListener('keydown',e=>{
+    if(e.key===' '&&!e.target.closest('button,input')){e.preventDefault();toggle()}
+    if(['ArrowLeft','ArrowRight'].includes(e.key)&&e.target!==seek&&video.readyState){
+      e.preventDefault();video.currentTime=Math.max(0,Math.min(45,video.currentTime+(e.key==='ArrowRight'?5:-5)));
+    }
+  },opts);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)video.pause()},opts);
+  releaseFilm=()=>{
+    controller.abort();
+    if(document.fullscreenElement===player)document.exitFullscreen().catch(()=>{});
+    video.pause();video.removeAttribute('src');video.load();
+    releaseFilm=null;
+  };
+  play.focus({preventScroll:true});
+  if(!direct||!reduce.matches)start();
+}
 function openSheet(type,html){
+  releaseFilm?.();
   if(cardURL){URL.revokeObjectURL(cardURL);cardURL=null}
   version++;
   sheet.className=type;sheet.innerHTML=`<div class="paper">${btn('data-close','close',t('关闭','Close'),'close')}${html}</div>`;
@@ -594,6 +687,7 @@ function openSheet(type,html){
   $('[data-close]',sheet).focus({preventScroll:true});
 }
 function closeSheet(){
+  releaseFilm?.();
   if(sheet.open)sheet.close();
   if(cardURL){URL.revokeObjectURL(cardURL);cardURL=null}
   version++;
@@ -744,6 +838,10 @@ function render(pos,focus=false){
   }
   syncSaved();
   if(focus)focusHeading();
+  if(kind==='film'){
+    remember({hash:'#/',pos:0},true);
+    showFilm(true);
+  }
   const destination=pos??(kind==='journey'?$('#story').offsetTop:0);
   window.scrollTo({top:destination,behavior:'instant'});
   mastTone();
@@ -762,6 +860,7 @@ document.addEventListener('click',e=>{
   const d=b.dataset,has=k=>Object.hasOwn(d,k);
   const url=b.getAttribute('href')||'';
   if(url==='#main'){e.preventDefault();main.focus({preventScroll:true});return}
+  if(has('film')){e.preventDefault();showFilm();return}
   if(url.startsWith('#/')){
     e.preventDefault();
     if(page==='home'&&url==='#/'&&b.closest('nav')){

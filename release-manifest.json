@@ -1,4 +1,7 @@
 {
+  "assets/atlas-film-1080.mp4": "2e80a68d59e903da32dc5faf9552f7c6bd7f328de068c1890a7eaa563b901fec",
+  "assets/atlas-film-540.mp4": "58e9ab81c382ab15efe462a0d4b1b1a2d948e372d6ae15f4e4a5e108cfd67302",
+  "assets/atlas-film.webp": "a7cbc0664868c90bf766bbd21912ed5fc78f59006ad95050687b82f6806907dc",
   "assets/botany.webp": "d5eeffdc047c90d323e3c9c086c683846f217ed8dff9713eee12bce3f3c8b4cb",
   "assets/bottle-cutout.webp": "e8db11510faa0f3f6513854f66360a68015bc9ee67dc25998a2bc03ff6c91617",
   "assets/cedar.webp": "4899ca9306fe83cef963e99c08b8ef693206f90cee2355de4093bcbe06a27e9c",
@@ -25,9 +28,9 @@
   "fonts/garamond-italic.woff2": "66b937da1d31b12fa88c8ca30027b668961bc40421451700fc182f745a3f7a6e",
   "fonts/garamond.woff2": "991c8aba7707066e8d0f351d53a4eedee3b5f00d1db335d9a2ee39903b4b0c8c",
   "index.html": "9ec6da4dca6fe0d38587ec252227c621e48f8c9f0d0a987f0d40790a67bd6883",
-  "main.js": "c5e826ecf0bf0a6222de74f56c2584faef009efaca99d701476521c933647de3",
+  "main.js": "363bb761338823b077ecca713dd04c52dca350be63fbbb46d8abe95580580b14",
   "mark.svg": "3036b22adf964ad4ca395430d64ef4849107b465ca8e1d3efc79ca16bb221a00",
   "postcard.js": "55be681768aa2745d4a9ffa7231d64637066057f51c0ac9904cab687f08d97d4",
-  "style.css": "e34de04afff34aa98e8391f4a101ba6b2baf9cf1c03f1b3187689c49c54c3080",
+  "style.css": "55630a5504d16078df569fd409937de8f77f3856f0b144a4b2a6d52e43be3912",
   "weather.js": "70117f078200cbd40081cd1b67706f7b75d9ffb1154f71831523dd42f3bb96cd"
 }

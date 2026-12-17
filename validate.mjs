@@ -32,7 +32,16 @@ const context={window:{}};
 runInNewContext(get('content.js'),context);
 const scents=context.window.SCENTS;
 assert.equal(scents.length,3);
-const assets=new Set(['botany','droplet','bottle-cutout','studio']);
+const assets=new Set(['botany','droplet','bottle-cutout','studio','atlas-film']);
+for(const height of [540,1080]){
+ const file='assets/atlas-film-'+height+'.mp4';
+ const film=readFileSync(path(file));
+ assert.equal(film.toString('ascii',4,8),'ftyp',file);
+ const start=film.indexOf('moov'),end=film.indexOf('mdat');
+ assert(start>0&&end>start,'Film must be ready for progressive playback');
+ const tracks=[...film.toString('latin1',start,end).matchAll(/hdlr[\s\S]{8}(\w{4})/g)].map(x=>x[1]).filter(x=>x!=='mdir');
+ assert.deepEqual(tracks,['vide'],'Expected a single video track and no audio or subtitle tracks in '+file);
+}
 for(const [i,s] of scents.entries()){
  assert.equal(s.time,['04:17','06:32','19:08'][i]);
  assert.equal(s.id,['rain','coast','sand'][i]);
