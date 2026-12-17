@@ -38,7 +38,7 @@ for(const [i,s] of scents.entries()){
  assert.equal(s.id,['rain','coast','sand'][i]);
  assert.equal(s.chapters.length,3);
  for(const n of s.chapters){assert(n.cn&&n.en&&n.fact.every(Boolean)&&n.body.every(Boolean))}
- for(const a of [s.id+'Hero',s.object,...s.scene])assets.add(a);
+ for(const a of [s.id+'Hero',s.id+'Photo',s.object,...s.scene])assets.add(a);
 }
 for(const asset of assets)assert(files.includes('assets/'+asset+'.webp'),'Missing '+asset);
 const hashes=Object.fromEntries(files.map(f=>[f,createHash('sha256').update(readFileSync(path(f))).digest('hex')]));

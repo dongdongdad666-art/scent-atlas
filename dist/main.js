@@ -18,7 +18,12 @@ const noteRoles=['Top note','Heart note','Base note'];
 const gallery=s=>'#/scent/'+s.id;
 const journey=s=>'#/journey/'+s.id;
 const display=(s,cls='')=>`<span class="display-name ${cls}">${name(s)} <i>${s.time}</i></span>`;
-const assets = (s,loading='lazy')=>`<img class="packshot" src="${media(s.id+'Hero')}" alt="${name(s)} ${s.time}" loading="${loading}" draggable="false">`;
+const assets = (s,loading='lazy')=>`<img class="packshot" src="${media(s.id+'Photo')}" alt="${name(s)} ${s.time}" loading="${loading}" draggable="false">`;
+// Keep the desktop campaign plate and the mobile portrait in a single responsive source.
+// The loupe uses exactly the same source and frame as the currently selected plate.
+const portraitMedia='(max-aspect-ratio:4/5), (max-width:680px) and (min-height:551px), (max-width:680px) and (orientation:portrait)';
+const coverArt=s=>`<picture><source media="${portraitMedia}" srcset="${media(s.id+'Photo')}">
+  <img class="packshot" src="${media(s.id+'Hero')}" alt="" draggable="false" fetchpriority="${s.id===scent.id?'high':'low'}"></picture>`;
 const texture = (s,n)=>`<span class="texture" style="background-image:url('${media('botany')}');background-position:${n*50}% ${scents.indexOf(s)*50}%" aria-hidden="true"></span>`;
 const motion = () => reduce.matches?'instant':'smooth';
 const paths={
@@ -120,10 +125,10 @@ function storyText(s){
 function home(){
   const s=scent;
   main.innerHTML=`<section class="cover" id="top" aria-label="${t('风景香水','Eau de paysage')}">
-    <div class="cover-plates">${scents.map((x,i)=>`<div class="plate ${x.id} ${i===index?'shown':''}" aria-hidden="${i!==index}">${assets(x,'eager')}</div>`).join('')}</div>
+    <div class="cover-plates">${scents.map((x,i)=>`<div class="plate ${x.id} ${i===index?'shown':''}" aria-hidden="${i!==index}" style="--habitat:url('${media(x.scene[0])}')">${coverArt(x)}</div>`).join('')}</div>
     <canvas class="air" aria-hidden="true"></canvas>
     <div class="cover-shade"></div>
-    <div class="loupe" aria-hidden="true"><img alt="" class="packshot" src="${media(s.id+'Hero')}"></div>
+    <div class="loupe" aria-hidden="true">${coverArt(s)}</div>
     <div class="cover-live" aria-live="polite">${intro(s)}</div>
     <a class="glass-target" href="${gallery(s)}" aria-label="${t('互动查看瓶身','View bottle in 3D')}"><span>${icon('plus',17)}</span></a>
     <div class="cover-base">
@@ -155,6 +160,16 @@ function home(){
    <div class="discover-inner"><div class="discovery-label"></div></div>
   </section>${archive(scents)}${invite()}`;
   const cover=$('.cover'),travel=$('.travel'),story=$('.journey'), discovery=$('.discover'), lens=$('.loupe');
+  // Leave room for the navigation and translated copy even when the title wraps.
+  const caption=$('.cover-live',cover);
+  function frameCover(){
+    cover.style.setProperty('--caption-top',caption.offsetTop+'px');
+  }
+  const fit=new ResizeObserver(frameCover);
+  fit.observe(cover);fit.observe(caption);
+  cleanups.push(()=>fit.disconnect());
+  on(window,'resize',frameCover);
+  frameCover();
   const fog=weather($('.air',cover),s), deep=weather($('.air',travel),s);
   let ch=-1,rest,entered=false, startX,startY,dragged=false, viewer;
   function sync(){
@@ -176,8 +191,8 @@ function home(){
     remember({hash:'#/home/'+scent.id},true);
     $$('.cover .plate').forEach((el,i)=>{el.classList.toggle('shown',i===id);el.setAttribute('aria-hidden',i!==id)});
     $$('.clock button').forEach((el,i)=>el.setAttribute('aria-pressed',i===id));
-    $('.cover-live').innerHTML=intro(scent);
-    $('img',lens).src=media(scent.id+'Hero');lens.classList.remove('active');
+    caption.innerHTML=intro(scent);frameCover();
+    lens.innerHTML=coverArt(scent);lens.classList.remove('active');
     $$('.canopy img').forEach((img,i)=>{img.src=media(scent.scene[i])});
     $('.chapters').innerHTML=storyText(scent);
     $('button[data-swirl] span').textContent=pair(scent.gesture);
@@ -421,6 +436,7 @@ function productInfo(s){
     <button class="paper-btn" data-print="${s.id}">${icon('card',19)}${t('风景卡','Postcard')}</button></div>
     <p class="unreleased">${t('概念香水 · 尚未发售，清单仅保存于此设备。','Concept fragrance · Not for sale. Lists are stored on this device.')}</p>
     <div class="dossier-links">${link(journey(s),t('走进这片风景','Enter the landscape'))}
+    <button class="text-btn" data-campaign="${s.id}" aria-haspopup="dialog">${t('包装影像','Gallery')}</button>
     <button class="text-btn" data-open="try">${t('试香清单','Sample list')} <span data-count></span></button></div>
   </div>`;
 }
@@ -527,7 +543,7 @@ function quizContent(){
       t('你想留住暮色里沙丘的暖意。鸢尾与檀香，让余温慢慢散开。','Iris and sandalwood hold the warmth of your dunes at dusk.')
     ];
     return `<section class="result">
-      <div class="result-art">${assets(s,'eager')}<canvas class="air" aria-hidden="true"></canvas></div>
+      <div class="result-art" style="--habitat:url('${media(s.scene[0])}')">${assets(s,'eager')}<canvas class="air" aria-hidden="true"></canvas></div>
       <div class="result-body">
       <h1 aria-label="${t('为你推荐','Your scent')} · ${name(s)} ${s.time}">${display(s)}</h1>
       <i lang="${t('en','zh-CN')}">${t(s.en,s.cn+' · 气味地形')}</i>
@@ -660,18 +676,31 @@ function navSheet(){
   <nav>${navigation()}</nav><button data-open="heart">${icon('heart')} ${t('我的香气','My scents')}</button>
   <button data-lang>${t('English','简体中文')}</button>`);
 }
+function showCampaign(s){
+  openSheet('campaign',`<h2 id="sheet-name">${name(s)}　${s.time}</h2>
+    <div class="views" role="group" aria-label="${t('影像选择','Choose a view')}">
+      <button data-frame="0" aria-pressed="true">${t('瓶身与包装','Bottle & box')}</button>
+      <button data-frame="1" aria-pressed="false">${t('风景海报','Campaign')}</button>
+    </div>
+    <div class="artwork">${assets(s,'eager')}<img hidden alt="${name(s)} · ${s.title.join(' ')} ${pair(s.poem)}" src="${media(s.id+'Hero')}"></div>`);
+  const views=$$('.views button',sheet), artworks=$$('.artwork img',sheet);
+  views.forEach((button,i)=>button.onclick=()=>{
+    views.forEach((b,j)=>{b.setAttribute('aria-pressed',String(i===j));artworks[j].hidden=i!==j});
+    sheet.classList.toggle('landscape',i===1);
+  });
+}
 async function printCard(s){
   openSheet('postcard',`<h2 id="sheet-name">${t('风景卡','Postcard')} · ${s.time}</h2><div class="card-preview" role="status">${t('正在冲印…','Developing…')}</div>`);
   const id=version,view=$('.card-preview',sheet);
   try{
-    const img=new Image();img.src=media(s.id+'Hero');await img.decode();
+    const img=new Image();img.src=media(s.id+'Photo');await img.decode();
     const {url}=await window.makePostcard({image:img,id:s.id,index:scents.indexOf(s),time:s.time,cn:s.cn,en:s.en,notes:noteNames(s),poem:pair(s.poem),english:en});
     if(!sheet.open||id!==version){URL.revokeObjectURL(url);return}
     cardURL=url;
     view.innerHTML=`<img src="${url}" alt="${name(s)} ${s.time}"><a href="${url}" download="Scent-Atlas-${s.time.replace(':','')}.png" class="ink-btn">${t('保存风景卡','Save postcard')}　PNG</a>`;
   }catch(error){
     if(id!==version)return;
-    view.innerHTML=`<p>${t('风景卡生成失败。请重试，或先保存风景原图。','The postcard could not be created. Try again or save the original landscape.')}</p><button class="paper-btn" data-retry="${s.id}">${t('重新生成','Try again')}</button><img class="packshot" src="${media(s.id+'Hero')}" alt="${name(s)}"><a class="ink-btn" download="Scent-Atlas-${s.id}.webp" href="${media(s.id+'Hero')}">${t('保存风景原图','Save landscape image')}</a>`;
+    view.innerHTML=`<p>${t('风景卡生成失败。请重试，或先保存风景原图。','The postcard could not be created. Try again or save the original landscape.')}</p><button class="paper-btn" data-retry="${s.id}">${t('重新生成','Try again')}</button><img class="packshot" src="${media(s.id+'Photo')}" alt="${name(s)}"><a class="ink-btn" download="Scent-Atlas-${s.id}.webp" href="${media(s.id+'Photo')}">${t('保存风景原图','Save landscape image')}</a>`;
   }
 }
 function focusHeading(){
@@ -760,6 +789,7 @@ document.addEventListener('click',e=>{
     $('[data-remove][data-id="'+d.id+'"]',sheet)?.focus({preventScroll:true});return;
   }
   if(has('retry')){printCard(canon(d.retry));return}
+  if(has('campaign')){showCampaign(canon(d.campaign));return}
   if(has('print')){printCard(canon(d.print));return}
   if(has('view')){
     $('.archive-grid').classList.toggle('as-list',d.view==='list');

@@ -99,7 +99,7 @@ async function exercise(browser, width, height, fallback = false) {
     const stats = await page.evaluate(async () => {
       // Probe lazy photographs without altering browser loading hints or scroll position.
       // An inactive dialog may still contain a deliberately revoked postcard blob URL.
-      const sources = new Set([...document.querySelectorAll('main img, dialog[open] img')].map(img => img.src || img.currentSrc));
+      const sources = new Set([...document.querySelectorAll('main img, dialog[open] img')].map(img => img.currentSrc || img.src));
       for (const el of document.querySelectorAll('main .texture, dialog[open] .texture')) {
         const raw = getComputedStyle(el).backgroundImage;
         const match = /^url\(["']?(.+?)["']?\)$/.exec(raw);
